@@ -1,0 +1,852 @@
+{
+  "version": 1,
+  "entradas": [
+    {
+      "paquete": "android",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Framework de Android",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "android.ext.services",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Servicios del framework",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "android.ext.shared",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Librerías compartidas del framework",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.android.bluetooth",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Bluetooth (controles remotos)",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "com.android.bluetoothmidiservice",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Servicio Bluetooth del sistema",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.android.captiveportallogin",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Login de Wi‑Fi con portal",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.android.certinstaller",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Instalador de certificados",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.android.companiondevicemanager",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Emparejamiento de dispositivos (controles Bluetooth)",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.android.cts.ctsshim",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Marcador del sistema para actualizaciones",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.android.cts.priv.ctsshim",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Marcador del sistema para actualizaciones",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.android.defcontainer",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Servicio del instalador de paquetes (SDK ≤ 28)",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.android.externalstorage",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Almacenamiento externo (pendrives)",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.android.inputdevices",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Dispositivos de entrada (control remoto, teclados)",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.android.inputmethod.*",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Teclado",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "com.android.keychain",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Llavero de certificados",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.android.location.fused",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Ubicación del sistema",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.android.packageinstaller",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Instalador de paquetes",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "com.android.pacprocessor",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Proxy automático de red",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.android.providers.*",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Proveedores de datos del sistema",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "com.android.proxyhandler",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Proxy de red",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.android.se",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Elemento seguro",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.android.settings",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Ajustes",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "com.android.settings.intelligence",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Búsqueda de Ajustes",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.android.shell",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Shell: sin él no anda ADB",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "com.android.statementservice",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Verificación de enlaces de apps",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.android.systemui",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Interfaz del sistema",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "com.android.tv.quicksettings",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Ajustes rápidos de Android TV",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.android.tv.settings",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Ajustes de Android TV (incluye FallbackHome)",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "com.android.vending",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Play Store: \"Nunca desactives\" (prompt); apagarlo es Won't del MVP",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "com.android.vpndialogs",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Diálogos de VPN",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.android.webview",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "WebView del sistema",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "com.esaba.downloader",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Downloader 1.5.1: instala apps sin Play Store",
+      "fuente": "README.md (optimización)"
+    },
+    {
+      "paquete": "com.google.android.configupdater",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Actualiza certificados y configuración de seguridad",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.google.android.ext.services",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Servicios del framework (Google)",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.google.android.ext.shared",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Librerías compartidas del framework (Google)",
+      "fuente": "AOSP (núcleo; visto en fixtures/tb009ka-hisilicon)"
+    },
+    {
+      "paquete": "com.google.android.gms",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Play Services: \"Nunca desactives\" (prompt); apagarlo es Won't del MVP",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "com.google.android.gsf",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Servicios de Google: \"Nunca desactives\" (prompt); apagarlo es Won't del MVP",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "com.google.android.gsf.login",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Login de Google: \"Nunca desactives\" (prompt); apagarlo es Won't del MVP",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "com.google.android.inputmethod.*",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Teclado",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "com.google.android.leanback.ime",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Teclado de Android TV",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "com.google.android.packageinstaller",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Instalador de APK: sin él no se instalan apps",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "com.google.android.webview",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "WebView del sistema: lo usan las apps para mostrar páginas",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "com.hisilicon.android.pqsetting",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Calidad de imagen del chip HiSilicon (TV/HDMI)",
+      "fuente": "AOSP (núcleo; visto en fixtures/d9pro-hisilicon)"
+    },
+    {
+      "paquete": "com.jgx.downloader",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Descargol (app propia)",
+      "fuente": "README.md (optimización)"
+    },
+    {
+      "paquete": "com.jgx.iptv",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "IPTV JGX (app propia)",
+      "fuente": "README.md (optimización)"
+    },
+    {
+      "paquete": "com.jgx.launcher",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "JGX Launcher (app propia)",
+      "fuente": "README.md (optimización)"
+    },
+    {
+      "paquete": "io.gh.reisxd.tizentube.cobalt",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "TizenTube (app de la optimización)",
+      "fuente": "README.md (optimización)"
+    },
+    {
+      "paquete": "com.android.domain.rk",
+      "categoria": "MALICIOSO",
+      "accion": "DESINSTALAR_USUARIO0",
+      "motivo": "uid system; instalaba/borraba apps; misma firma que netservice",
+      "fuente": "devices/tvbox-3-rk322x"
+    },
+    {
+      "paquete": "com.android.rockchips.netservice",
+      "categoria": "MALICIOSO",
+      "accion": "DESINSTALAR_USUARIO0",
+      "motivo": "Agente con heartbeat: consulta un servidor, instala/actualiza apps y sube registros (instaló core.rss y apps IPTV solas)",
+      "fuente": "devices/tvbox-3-rk322x"
+    },
+    {
+      "paquete": "com.android.tvh",
+      "categoria": "MALICIOSO",
+      "accion": "DESINSTALAR_USUARIO0",
+      "motivo": "Servicio de accesibilidad de anuncios (Zeasn, nietv.ahd2020.com), instalado por sysplugin",
+      "fuente": "devices/d9pro-hisilicon"
+    },
+    {
+      "paquete": "com.androidytx.store",
+      "categoria": "MALICIOSO",
+      "accion": "DESINSTALAR_USUARIO0",
+      "motivo": "\"Tienda\" desconocida con uid system y los mismos permisos que sysplugin",
+      "fuente": "devices/tb009ka-hisilicon"
+    },
+    {
+      "paquete": "com.core.rss",
+      "categoria": "MALICIOSO",
+      "accion": "DESINSTALAR_USUARIO0",
+      "motivo": "Proxy/relay TCP (castar_sdk): usa la conexión del cliente como salida de internet de terceros; 6–16 conexiones permanentes a puertos 109–245",
+      "fuente": "devices/tvbox-3-rk322x"
+    },
+    {
+      "paquete": "com.lssa.service",
+      "categoria": "MALICIOSO",
+      "accion": "DESINSTALAR_USUARIO0",
+      "motivo": "Servicio con INSTALL_PACKAGES/DELETE_PACKAGES/WRITE_SECURE_SETTINGS y descargador; misma firma que netservice",
+      "fuente": "devices/tvbox-3-rk322x"
+    },
+    {
+      "paquete": "com.lz.sysplugin",
+      "categoria": "MALICIOSO",
+      "accion": "DESINSTALAR_USUARIO0",
+      "motivo": "uid system con INSTALL_PACKAGES/DELETE_PACKAGES, ofuscada (jiagu); ~25 conexiones a puertos 107–197; instaló com.android.tvh. Se reinstala si hiRMService sigue activo",
+      "fuente": "devices/d9pro-hisilicon"
+    },
+    {
+      "paquete": "com.oranth.accessibility",
+      "categoria": "MALICIOSO",
+      "accion": "DESINSTALAR_USUARIO0",
+      "motivo": "RkAlarm: servicio de accesibilidad (ve la pantalla e intercepta teclas) con servicio temporizado; misma firma que netservice",
+      "fuente": "devices/tvbox-3-rk322x"
+    },
+    {
+      "paquete": "com.soft.backup",
+      "categoria": "MALICIOSO",
+      "accion": "DESINSTALAR_USUARIO0",
+      "motivo": "Agente uid system en /data/app (segunda TV BOX-3)",
+      "fuente": "devices/tvbox-3-rk322x"
+    },
+    {
+      "paquete": "com.systemguard.android",
+      "categoria": "MALICIOSO",
+      "accion": "DESINSTALAR_USUARIO0",
+      "motivo": "Arranca con la caja, puede reiniciar y dibujar sobre otras apps; se desinstaló con los agentes. No se analizó su código: la categoría sale de sus permisos",
+      "fuente": "devices/tvbox-3-rk322x"
+    },
+    {
+      "paquete": "android.autoinstalls.config.*",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "PlayAutoInstallConfig: instala apps de socios en el primer arranque",
+      "fuente": "devices/d9pro-hisilicon"
+    },
+    {
+      "paquete": "com.DeviceTest",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Prueba de fábrica (no abrir)",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.android.backupconfirm",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Confirmación de respaldos",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.android.bookmarkprovider",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "BookmarkProvider (favoritos del navegador)",
+      "fuente": "devices/tb009ka-hisilicon"
+    },
+    {
+      "paquete": "com.android.calculator2",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Calculadora",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.android.dreams.basic",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Salvapantallas básico",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.android.dynsystem",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Actualizaciones dinámicas del sistema",
+      "fuente": "devices/flowbox-f1"
+    },
+    {
+      "paquete": "com.android.htmlviewer",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Visor HTML",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.android.music",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Reproductor de música preinstalado",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.android.printspooler",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Cola de impresión",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.android.providers.calendar",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Calendario: no se usa en un deco",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "com.android.sharedstoragebackup",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Respaldo de almacenamiento",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.android.traceur",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Traceur (trazas de depuración)",
+      "fuente": "devices/d9pro-hisilicon"
+    },
+    {
+      "paquete": "com.android.wallpaper.livepicker",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Fondos animados",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.android.wallpaperbackup",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Respaldo de fondos",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.cghs.stresstest",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Prueba de estrés de fábrica (no abrir)",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.charon.rocketfly",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "\"Cohete\" de liberar RAM, corre como system",
+      "fuente": "devices/mbox-rk322x"
+    },
+    {
+      "paquete": "com.dyos.factorytest",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Prueba de fábrica (no abrir)",
+      "fuente": "devices/d9pro-hisilicon"
+    },
+    {
+      "paquete": "com.example.himac",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Herramienta de fábrica",
+      "fuente": "devices/d9pro-hisilicon"
+    },
+    {
+      "paquete": "com.example.txczdevicetest",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Prueba de fábrica (no abrir)",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.ftest",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Prueba de fábrica (no abrir)",
+      "fuente": "devices/mbox-rk322x"
+    },
+    {
+      "paquete": "com.google.android.backuptransport",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Respaldo de Google",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.google.android.onetimeinitializer",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Asistente de primer arranque de Google",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.google.android.partnersetup",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Configuración de socios de Google",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.google.android.syncadapters.contacts",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Sincronización de contactos",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.omni.sci",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Medición de Telecom",
+      "fuente": "devices/flowbox-f1"
+    },
+    {
+      "paquete": "com.rockchip.devicetest",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Prueba de fábrica (no abrir)",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.sdt.producttest",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Prueba de fábrica de Flow: protegida por whitelist, se suspende",
+      "fuente": "devices/flowbox-f1"
+    },
+    {
+      "paquete": "acr.browser.barebones",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Navegador Lightning",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "android.rockchip.update.service",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Actualizaciones de Rockchip",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "ar.com.flow.androidtv_stb",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "App de Flow: el cliente puede usarla (whitelist)",
+      "fuente": "devices/flowbox-f1"
+    },
+    {
+      "paquete": "ar.com.flow.provisioncheck",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Aprovisionamiento de Flow: el cliente que usa el servicio de Flow lo necesita y el equipo es del operador. En la caja documentada ya venía apagado (IceBox)",
+      "fuente": "devices/flowbox-f1"
+    },
+    {
+      "paquete": "com.adups.fota",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Telemetría/OTA Adups: es un actualizador, preguntar antes de tocar actualizaciones (prompt). En la MXQ se quitó",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.agileapps.airplay",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "AirPlay",
+      "fuente": "devices/d9pro-hisilicon"
+    },
+    {
+      "paquete": "com.android.chrome",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Chrome: en Android 7 suele hacer de WebView; antes de quitarlo, probar que las apps no queden en blanco",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "com.android.rockchip",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Explorador de archivos de Rockchip",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.droidlogic.mboxlauncher",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Launcher de fábrica: se desactiva al instalar JGX Launcher (HU-12)",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.droidlogic.mboxlauncher.fkr",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Launcher de fábrica de la TV BOX-3 (se reactivaba en cada reinicio)",
+      "fuente": "devices/tvbox-3-rk322x"
+    },
+    {
+      "paquete": "com.global.unitviptv",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "App IPTV instalada sola por netservice: confirmar si el cliente la usa",
+      "fuente": "devices/tvbox-3-rk322x"
+    },
+    {
+      "paquete": "com.google.android.marvin.talkback",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "TalkBack: lector de pantalla para personas ciegas; preguntar si alguien lo usa",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.google.android.verifier",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Falso positivo conocido: verificador de desarrolladores de Google",
+      "fuente": "devices/tvbox-3-rk322x"
+    },
+    {
+      "paquete": "com.google.android.youtube.tv",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "YouTube: el reemplazo por TizenTube no entra en el MVP",
+      "fuente": "docs/PROMPT-TVBOX-ANDROID-VIEJO.md"
+    },
+    {
+      "paquete": "com.hisilicon.android.hiRMService",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Servicio del fabricante del chip (persistente, uid system, INSTALL_PACKAGES); no se probó apagado",
+      "fuente": "devices/d9pro-hisilicon"
+    },
+    {
+      "paquete": "com.hisilicon.android.music",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "HiMusic (pendrives)",
+      "fuente": "devices/d9pro-hisilicon"
+    },
+    {
+      "paquete": "com.hisilicon.android.videoplayer",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "HiVideoPlayer (pendrives)",
+      "fuente": "devices/d9pro-hisilicon"
+    },
+    {
+      "paquete": "com.hisilicon.explorer",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "HiFileManager (pendrives)",
+      "fuente": "devices/d9pro-hisilicon"
+    },
+    {
+      "paquete": "com.hisilicon.higallery",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "HiGallery (pendrives)",
+      "fuente": "devices/d9pro-hisilicon"
+    },
+    {
+      "paquete": "com.hivendor.android.hiRMService",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Accesibilidad del fabricante con INSTALL_PACKAGES y WRITE_SECURE_SETTINGS. En la segunda D9 PRO reinstaló sysplugin/tvh; en la TB009KA se dejó activo",
+      "fuente": "devices/d9pro-hisilicon"
+    },
+    {
+      "paquete": "com.hivendor.android.music",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "HiMusic (pendrives)",
+      "fuente": "devices/tb009ka-hisilicon"
+    },
+    {
+      "paquete": "com.hivendor.android.videoplayer",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "HiVideoPlayer (pendrives)",
+      "fuente": "devices/tb009ka-hisilicon"
+    },
+    {
+      "paquete": "com.hivendor.explorer",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "HiFileManager (pendrives)",
+      "fuente": "devices/tb009ka-hisilicon"
+    },
+    {
+      "paquete": "com.hivendor.higallery",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "HiGallery (pendrives)",
+      "fuente": "devices/tb009ka-hisilicon"
+    },
+    {
+      "paquete": "com.hpplay.happyplay.aw",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "HappyPlay (cast) con INSTALL_PACKAGES; se quitó en la D9 PRO y la TB009KA",
+      "fuente": "devices/d9pro-hisilicon"
+    },
+    {
+      "paquete": "com.rockchip.wfd",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Miracast",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.rockchips.mediacenter",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "MediaCenter",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.sdt.android.tr369",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Gestión remota TR-369 de Flow: el cliente que usa el servicio de Flow lo necesita y el equipo es del operador. En la caja documentada ya venía apagado (IceBox)",
+      "fuente": "devices/flowbox-f1"
+    },
+    {
+      "paquete": "com.sdt.ota",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Actualizador de Flow: sus actualizaciones bloquean instalar apps por fuera de Play Store. Protegido por whitelist (se suspende); bloqueo total: tms-api.app.flow.com.ar en el router",
+      "fuente": "devices/flowbox-f1"
+    },
+    {
+      "paquete": "com.skyworth.android.tr069",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Gestión remota TR-069 de Flow: el cliente que usa el servicio de Flow lo necesita y el equipo es del operador. En la caja documentada ya venía apagado (IceBox)",
+      "fuente": "devices/flowbox-f1"
+    },
+    {
+      "paquete": "com.skyworth.update",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Actualizador de Skyworth: preguntar antes de tocar actualizaciones (prompt)",
+      "fuente": "devices/flowbox-f1"
+    },
+    {
+      "paquete": "com.skyworth.xmppservice",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Servicio XMPP de Skyworth/Flow: el cliente que usa el servicio de Flow lo necesita y el equipo es del operador. En la caja documentada ya venía apagado (IceBox)",
+      "fuente": "devices/flowbox-f1"
+    },
+    {
+      "paquete": "com.svox.pico",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Voz Pico: preguntar antes de tocar la voz (prompt)",
+      "fuente": "devices/mxq-pro-5g"
+    },
+    {
+      "paquete": "com.unitvnet.tvod",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "App IPTV instalada sola por netservice: confirmar si el cliente la usa",
+      "fuente": "devices/tvbox-3-rk322x"
+    },
+    {
+      "paquete": "com.world.youcinetv",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "App IPTV instalada sola por netservice: confirmar si el cliente la usa",
+      "fuente": "devices/tvbox-3-rk322x"
+    },
+    {
+      "paquete": "org.xbmc.kodi",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Kodi",
+      "fuente": "devices/d9pro-hisilicon"
+    }
+  ]
+}

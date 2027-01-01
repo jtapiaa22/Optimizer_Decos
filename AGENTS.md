@@ -29,7 +29,8 @@ fixtures/                Salidas reales de decos (getprop, packages-f, /proc/net
 ## Reglas de seguridad del dominio (no negociables)
 - Nunca generar acciones sobre paquetes `CRITICO`. La lista mínima sale del prompt de `TvBox_Optimizado`: `android`,
   `com.android.systemui`, `com.android.settings`, `com.android.tv.settings`, `com.android.providers.*` (salvo calendario/contactos),
-  `com.android.shell`, instaladores de paquetes, teclado, servicios de control remoto/Bluetooth, TV/HDMI, `FallbackHome`.
+  `com.android.shell`, instaladores de paquetes, teclado, servicios de control remoto/Bluetooth, TV/HDMI, `FallbackHome`,
+  Play Store/Play Services/GSF. La lista completa es la categoría `CRITICO` de `catalogo/catalogo.json` (criterios en D-13).
 - Toda acción: respaldo previo + confirmación + inversa registrada en el journal **antes** de ejecutar.
 - Un `pm` por comando, nunca encadenar con `;` o `&&`. Los nombres de paquete se validan con `^[a-zA-Z0-9_.]+$` antes de armar comandos.
 - Nada de `adb root`, `remount`, `rm` ni escribir en `/system` (Won't del MVP).
