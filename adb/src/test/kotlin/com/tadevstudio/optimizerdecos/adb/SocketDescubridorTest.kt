@@ -89,7 +89,7 @@ class SocketDescubridorTest {
         return s.localPort
     }
 
-    /** Manda un byte cada 450 ms sin llegar nunca a una cabecera de 24: cada lectura sola no agota el límite. */
+    /** Manda un byte cada 950 ms sin llegar nunca a una cabecera de 24: cada lectura sola no agota el límite. */
     private fun servidorGoteo(): Int {
         val s = ServerSocket(0)
         servidores += s
@@ -101,10 +101,36 @@ class SocketDescubridorTest {
                     return@thread
                 }
             c.use {
-                repeat(20) { _ ->
+                repeat(5) { _ ->
                     it.getOutputStream().write('x'.code)
                     it.getOutputStream().flush()
-                    Thread.sleep(450)
+                    Thread.sleep(950)
+                }
+            }
+        }
+        return s.localPort
+    }
+
+    /** La primera conexión queda callada; las siguientes contestan [respuesta] (un deco que "despierta" tras el ARP). */
+    private fun servidorQueDespierta(respuesta: ByteArray): Int {
+        val s = ServerSocket(0)
+        servidores += s
+        thread(isDaemon = true) {
+            var primera = true
+            while (!s.isClosed) {
+                val c =
+                    try {
+                        s.accept()
+                    } catch (e: Exception) {
+                        return@thread
+                    }
+                val callada = primera
+                primera = false
+                thread(isDaemon = true) {
+                    c.use {
+                        it.getInputStream().read(ByteArray(64))
+                        if (callada) Thread.sleep(3_000) else it.getOutputStream().write(respuesta)
+                    }
                 }
             }
         }
@@ -142,6 +168,14 @@ class SocketDescubridorTest {
     }
 
     @Test
+    fun `HU-20 un 5555 sin verificar que en el repaso contesta bien se informa verificado`() {
+        val p = servidorQueDespierta(paqueteAdb("CNXN", "device::ro.product.model=TB009KA;"))
+        val r = buscar(p, sinVerificar = p, repaso = listOf(p))
+        assertEquals(listOf(false, true), r.map { it.verificado })
+        assertEquals("TB009KA", r.last().nombre)
+    }
+
+    @Test
     fun `HU-20 CA2 un deco que pide autorizacion aparece sin nombre`() {
         val p = servidor(paqueteAdb("AUTH", "t".repeat(20)))
         assertEquals(listOf(DecoEncontrado("127.0.0.1", p, RespuestaAdb.AUTH, null, verificado = true)), buscar(p))
@@ -166,9 +200,11 @@ class SocketDescubridorTest {
     fun `HU-20 el saludo no espera mas que su limite aunque lleguen bytes de a poco`() {
         val goteo = servidorGoteo()
         val inicio = System.nanoTime()
-        assertTrue(buscar(goteo).isEmpty())
+        val r = runBlocking { SocketDescubridor(timeoutSaludoMs = 1_000).buscar(local, listOf(goteo)).toList() }
         val ms = (System.nanoTime() - inicio) / 1_000_000
-        assertTrue(ms < 800, "tardó $ms ms con un límite de 500 ms")
+        assertTrue(r.isEmpty())
+        // El código anterior esperaba 1 s por lectura: ~1,9 s. Con el límite total: ~1 s.
+        assertTrue(ms < 1_500, "tardó $ms ms con un límite de 1000 ms")
     }
 
     @Test

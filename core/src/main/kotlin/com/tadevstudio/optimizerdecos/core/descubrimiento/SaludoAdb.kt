@@ -7,6 +7,9 @@ import java.nio.ByteOrder
 /** Puertos donde suele estar ADB por red. El primero se prueba en todos los equipos antes que el resto (§10). */
 val PUERTOS_ADB_HABITUALES = listOf(5555, 3222, 5556, 5557, 5558, 5559, 5560, 5565, 5585, 4444, 4567, 9999, 8888, 7000, 6666)
 
+/** Se vuelven a probar al final de la búsqueda (ARP frío, D-18): donde aparecieron decos en las cajas documentadas. */
+val PUERTOS_ADB_REPASO = listOf(5555, 3222)
+
 /** Lo que contesta un adbd al saludo: CNXN = aceptó, AUTH = pide autorización, STLS = ADB con TLS. */
 enum class RespuestaAdb { CNXN, AUTH, STLS }
 

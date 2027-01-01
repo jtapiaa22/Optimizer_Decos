@@ -50,7 +50,9 @@ fixtures/                Salidas reales de decos (getprop, packages-f, /proc/net
 - En tests, PRs e issues las IPs van como `192.168.0.x` (la convención de los fixtures): nunca las de la red real, el repo es público.
 - Si un test lee archivos fuera de `src/` (p. ej. `fixtures/`), declaralos como `inputs` de la tarea `test`: si no, Gradle
   da el test por "al día" y no lo corre (pasó en T-03).
-- Lo que solo se verifica en un deco real se anota en el PR (modelo del deco, sin su IP, y resultado).
+- Lo que solo se verifica en un deco real se anota en el PR (modelo del deco, sin su IP, y resultado). Las pruebas de red se
+  hacen también con el Wi‑Fi recién conectado (tabla ARP vacía, D-18).
+- Un CA nuevo o un cambio de contrato lleva su issue. Si entra en la misma rama, el PR lo dice y cierra ese issue.
 
 ## Comandos
 Gradle corre con JDK 21 (`JAVA_HOME` al Temurin 21; el JBR 25 de Android Studio falla con Kotlin 2.1).

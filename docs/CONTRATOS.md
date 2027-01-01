@@ -170,6 +170,7 @@ object InstaladorLauncher {
 ## §10 Descubrimiento en la red (`:core`, `core/descubrimiento`; sockets en `:adb`)
 ```kotlin
 val PUERTOS_ADB_HABITUALES = listOf(5555, 3222, 5556, 5557, 5558, 5559, 5560, 5565, 5585, 4444, 4567, 9999, 8888, 7000, 6666)
+val PUERTOS_ADB_REPASO = listOf(5555, 3222)            // se vuelven a probar al final (ARP frío, D-18)
 enum class RespuestaAdb { CNXN, AUTH, STLS }
 object SaludoAdb {                                   // puro
     fun paqueteCnxn(): ByteArray                     // "host::\0", versión 0x01000001, maxdata 256 KB, magic = cmd xor 0xFFFFFFFF

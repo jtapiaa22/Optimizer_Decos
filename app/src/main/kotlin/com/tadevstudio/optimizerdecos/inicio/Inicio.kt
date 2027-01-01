@@ -7,6 +7,7 @@ import com.tadevstudio.optimizerdecos.core.descubrimiento.DecoEncontrado
 import com.tadevstudio.optimizerdecos.core.descubrimiento.Descubridor
 import com.tadevstudio.optimizerdecos.core.descubrimiento.RespuestaAdb
 import com.tadevstudio.optimizerdecos.core.descubrimiento.Subred
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,6 +55,7 @@ class Inicio(
     val estadoBusqueda: StateFlow<EstadoBusqueda> = busqueda.asStateFlow()
     private val conexion = MutableStateFlow(EstadoConexion())
     val estadoConexion: StateFlow<EstadoConexion> = conexion.asStateFlow()
+    private var trabajoBusqueda: Job? = null
 
     fun buscar(subred: Subred?): Job? {
         if (busqueda.value.buscando) return null
@@ -62,19 +64,29 @@ class Inicio(
             return null
         }
         busqueda.value = EstadoBusqueda(buscando = true, red = subred.cidr)
-        return scope.launch {
-            try {
-                descubridor.buscar(subred).collect { d -> busqueda.update { it.copy(decos = it.decos + d) } }
-            } finally {
-                busqueda.update {
-                    it.copy(buscando = false, aviso = if (it.decos.isEmpty()) NINGUNO else null)
+        return scope
+            .launch {
+                try {
+                    descubridor.buscar(subred).collect { d ->
+                        // Un IP:puerto que vuelve a llegar (p. ej. verificado en el repaso) reemplaza al anterior.
+                        busqueda.update { e -> e.copy(decos = e.decos.filterNot { it.ip == d.ip && it.puerto == d.puerto } + d) }
+                    }
+                    busqueda.update { it.copy(buscando = false, aviso = if (it.decos.isEmpty()) NINGUNO else null) }
+                } catch (e: CancellationException) {
+                    throw e // la canceló cambioDeRed(), que ya dejó el estado limpio
+                } catch (e: Exception) {
+                    busqueda.update { it.copy(buscando = false, aviso = "La búsqueda se cortó: ${e.message}") }
                 }
-            }
-        }
+            }.also { trabajoBusqueda = it }
     }
 
-    /** HU-20 CA6: se perdió el Wi‑Fi. Los decos encontrados ya no sirven: tocarlos saldría por los datos móviles. */
-    fun sinWifi() {
+    /**
+     * HU-20 CA6: se perdió el Wi‑Fi o se pasó a otro. Se corta la búsqueda en curso (lo que falta no debe salir por otra red) y
+     * se borran los decos encontrados, que eran de la red anterior.
+     */
+    fun cambioDeRed() {
+        trabajoBusqueda?.cancel()
+        trabajoBusqueda = null
         busqueda.value = EstadoBusqueda()
     }
 

@@ -15,9 +15,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.net.Inet4Address
 
 /**
- * La red Wi‑Fi del celular (HU-20 CA6, D-17). Solo Wi‑Fi: sin Wi‑Fi no se busca.
- * Mientras hay Wi‑Fi, la app manda **todo** por ahí (`bindProcessToNetwork`), aunque ese Wi‑Fi no tenga internet y Android
- * deje los datos móviles como red activa: si no, la búsqueda y la conexión al deco saldrían por la red de la operadora.
+ * La red Wi‑Fi del celular (HU-20 CA6, D-17). Solo Wi‑Fi: sin Wi‑Fi no se busca ni se conecta.
+ * Con Wi‑Fi, la app manda **todo** por ahí (`bindProcessToNetwork`), aunque ese Wi‑Fi no tenga internet y Android deje los datos
+ * móviles como red activa. Al perder el Wi‑Fi el proceso **sigue atado a esa red ya caída**: los sockets fallan en vez de salir
+ * por los datos, aunque quede una búsqueda a mitad. Se desata solo al cerrar la app ([terminar]).
  */
 class RedWifi(
     context: Context,
@@ -47,8 +48,7 @@ class RedWifi(
             override fun onLost(network: Network) {
                 if (network != red) return
                 red = null
-                cm.bindProcessToNetwork(null)
-                actual.value = null
+                actual.value = null // a propósito, sin bindProcessToNetwork(null): ver la nota de la clase
             }
         }
 

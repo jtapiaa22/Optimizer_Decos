@@ -16,7 +16,14 @@ class InicioViewModel(
     val inicio = Inicio(SocketDescubridor(), DadbConnector(File(app.filesDir, "adb")), viewModelScope)
 
     init {
-        viewModelScope.launch { wifi.subred.collect { if (it == null) inicio.sinWifi() } }
+        // HU-20 CA6: al perder el Wi‑Fi o pasar a otro (onAvailable del nuevo llega antes que onLost del viejo).
+        viewModelScope.launch {
+            var anterior: String? = null
+            wifi.subred.collect { nueva ->
+                if (nueva?.cidr != anterior) inicio.cambioDeRed()
+                anterior = nueva?.cidr
+            }
+        }
     }
 
     fun buscar() {

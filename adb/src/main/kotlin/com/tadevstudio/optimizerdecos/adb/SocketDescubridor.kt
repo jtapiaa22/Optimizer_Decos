@@ -3,6 +3,7 @@ package com.tadevstudio.optimizerdecos.adb
 
 import com.tadevstudio.optimizerdecos.core.descubrimiento.DecoEncontrado
 import com.tadevstudio.optimizerdecos.core.descubrimiento.Descubridor
+import com.tadevstudio.optimizerdecos.core.descubrimiento.PUERTOS_ADB_REPASO
 import com.tadevstudio.optimizerdecos.core.descubrimiento.RespuestaAdb
 import com.tadevstudio.optimizerdecos.core.descubrimiento.SaludoAdb
 import com.tadevstudio.optimizerdecos.core.descubrimiento.Subred
@@ -23,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap
  * §10 con `java.net.Socket` (técnica de ScrcspyJGX, D-12). Prueba cada puerto en todos los equipos, el 5555 primero (D-16), y al
  * final repasa los puertos de [puertosRepaso] (D-18): con la tabla ARP del celular vacía (Wi‑Fi recién conectado), cada puerto
  * manda una ráfaga de ~250 pedidos ARP por las IPs vacías y en esa ráfaga se pierde el del deco. Al terminar la primera vuelta el
- * deco ya está en la tabla ARP y el repaso le habla directo. Cada IP:puerto se informa una sola vez.
+ * deco ya está en la tabla ARP y el repaso le habla directo. Cada IP:puerto se informa una vez (un "sin verificar" que en el repaso contesta bien se informa de nuevo, verificado).
  */
 class SocketDescubridor(
     private val timeoutConexionMs: Int = 600,
@@ -32,8 +33,7 @@ class SocketDescubridor(
     private val maxSockets: Int = 256,
     /** El 5555 abierto y callado se informa "sin verificar" (HU-20 CA3). */
     private val puertoSinVerificar: Int = 5555,
-    /** Puertos que se vuelven a probar al final (D-18): donde aparecieron decos en las cajas documentadas. */
-    private val puertosRepaso: List<Int> = listOf(5555, 3222),
+    private val puertosRepaso: List<Int> = PUERTOS_ADB_REPASO,
 ) : Descubridor {
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun buscar(
@@ -44,13 +44,18 @@ class SocketDescubridor(
             if (puertos.isEmpty()) return@channelFlow
             // Los sockets bloquean el hilo: hasta maxSockets a la vez, aparte del límite de 64 de Dispatchers.IO.
             val io = Dispatchers.IO.limitedParallelism(maxSockets)
-            val informados = ConcurrentHashMap.newKeySet<Pair<String, Int>>()
+            // Un verificado se informa una vez; un "sin verificar" también, salvo que después (en el repaso) conteste bien.
+            val verificados = ConcurrentHashMap.newKeySet<Pair<String, Int>>()
+            val sinVerificar = ConcurrentHashMap.newKeySet<Pair<String, Int>>()
 
             suspend fun probar(
                 ip: String,
                 puerto: Int,
             ) {
-                sondear(ip, puerto)?.let { if (informados.add(ip to puerto)) send(it) }
+                val d = sondear(ip, puerto) ?: return
+                val clave = ip to puerto
+                val nuevo = if (d.verificado) verificados.add(clave) else clave !in verificados && sinVerificar.add(clave)
+                if (nuevo) send(d)
             }
             for (vuelta in listOf(puertos, puertosRepaso.filter { it in puertos })) {
                 coroutineScope {

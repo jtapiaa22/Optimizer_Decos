@@ -97,13 +97,17 @@ nadie". Probando todo en todos, con 128 sockets un /24 tardó 18,4 s (RNF-18 pid
 (PC en la misma red, 2027-01-01). Descartado: hacer ping (`isReachable` no es confiable sin root en Android) o leer la tabla ARP
 (Android 10+ la bloquea a las apps).
 
-**D-17 · Solo Wi‑Fi: sin Wi‑Fi no se busca, y todo sale por el Wi‑Fi** (2027-01-01, revisión de HU-20)
+**D-17 · Solo Wi‑Fi: sin Wi‑Fi no se busca ni se conecta, y todo sale por el Wi‑Fi** (2027-01-01, revisión de HU-20)
 Por qué: sin Wi‑Fi el celular no está en la red del deco, así que no hay dónde buscar (pedido del autor: "que no pueda buscar si
-no está conectado a un Wi‑Fi"). Y la revisión en frío encontró que, con un Wi‑Fi sin internet, Android deja los datos móviles como
-red activa y un `Socket()` sin atar sale por ahí. La app escucha solo redes Wi‑Fi (`NetworkCallback`) y mientras hay una ata el
-proceso entero a esa red (`bindProcessToNetwork`): cubre la búsqueda y dadb sin cambiar contratos. Descartado: pasar una
-`SocketFactory` a cada socket: `Dadb.create` no la acepta y abre sus propios `Socket` (revisado en el jar de dadb 2.0.0). **Pendiente para HU-09/HU-10:** las llamadas a Claude necesitan internet; si el
-Wi‑Fi no tiene, van a tener que salir por los datos con `Network.socketFactory` de la red de datos.
+no está conectado a un Wi‑Fi"); conectar a mano tampoco tiene sentido, así que "Conectar" también se deshabilita. Y la revisión en
+frío encontró que, con un Wi‑Fi sin internet, Android deja los datos móviles como red activa y un `Socket()` sin atar sale por ahí.
+La app escucha solo redes Wi‑Fi (`NetworkCallback`) y ata el proceso entero a la red Wi‑Fi (`bindProcessToNetwork`): cubre la
+búsqueda y dadb sin cambiar contratos. **Al perder el Wi‑Fi el proceso sigue atado a esa red caída**, así los sockets fallan en
+vez de salir por los datos (segunda revisión: con `bindProcessToNetwork(null)` una búsqueda a mitad seguía por los datos); además
+se cancela la búsqueda. Descartado: pasar una `SocketFactory` a cada socket: `Dadb.create` no la acepta y abre sus propios `Socket`
+(revisado en el jar de dadb 2.0.0). **Pendiente:** con el proceso atado, lo que necesita internet falla si el Wi‑Fi no tiene:
+Claude (HU-09/HU-10) y las descargas de GitHub (HU-12 launcher, HU-13 Descargol, HU-14 catálogo). Antes de esas HU hace falta sacar
+el manejo de la red de la pantalla (issue #38, T-07) y atar solo los sockets del deco.
 
 **D-18 · Repaso final del 5555 y el 3222 (ARP frío)** (2027-01-01, revisión de HU-20)
 Por qué: en el S9, con el Wi‑Fi recién conectado, la búsqueda no encontraba la TB009KA (3 de 3 intentos) aunque desde la consola
@@ -117,3 +121,10 @@ puerto con el ARP frío puede no aparecer en la primera búsqueda; la segunda, c
 
 ## Retrospectivas
 (Se agregan al cerrar cada sprint: ¿qué salió bien?, ¿qué falló?, ¿qué regla nueva va a AGENTS.md?)
+
+**Sprint 1 · notas para la retrospectiva (al cerrar el sprint)**
+- Se mergeó el #32 sin la revisión en frío porque el autor pidió ir rápido. La revisión llegó después y encontró un bug grave
+  (búsqueda por datos móviles). Regla: no se mergea sin revisión en frío salvo que el autor diga explícitamente que se saltee.
+- En ramas de HU y de fix entraron un cambio de contrato (§10, #32) y un CA nuevo (HU-20 CA6, #33). Regla nueva en AGENTS.md:
+  un CA nuevo o un cambio de contrato va con su issue; si se hace en la misma rama, el PR lo dice y cierra ese issue.
+- El ARP frío solo apareció al probar con el Wi‑Fi recién reconectado: las pruebas de red se hacen también con la tabla ARP vacía.

@@ -85,7 +85,7 @@ private fun PantallaInicio(vm: InicioViewModel = viewModel()) {
                     puerto = d.puerto.toString()
                     vm.inicio.tocar(d)
                 },
-                enabled = !conexion.ocupado && sePuedeTocar(d),
+                enabled = wifi != null && !conexion.ocupado && sePuedeTocar(d),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(etiqueta(d), Modifier.padding(16.dp)) }
         }
@@ -110,7 +110,7 @@ private fun PantallaInicio(vm: InicioViewModel = viewModel()) {
             )
         }
         OutlinedButton(
-            enabled = !conexion.ocupado && host.isNotEmpty() && puerto.isNotEmpty(),
+            enabled = wifi != null && !conexion.ocupado && host.isNotEmpty() && puerto.isNotEmpty(),
             onClick = { vm.inicio.conectar(host, puerto.toInt()) },
         ) { Text("Conectar") }
         if (conexion.texto.isNotEmpty()) Text(conexion.texto, fontFamily = FontFamily.Monospace)

@@ -199,7 +199,7 @@ Como técnico, quiero que la app encuentre sola los decos con ADB en la red, par
 - CA3: Dado un puerto abierto que no contesta el saludo (HTTP, SSH), entonces no aparece; salvo el 5555 abierto sin respuesta, que aparece como "sin verificar".
 - CA4: Tocar un deco encontrado conecta directamente (HU-01) con su IP y puerto.
 - CA5: Con el celular en una red /24, la búsqueda termina en ≤ 15 s y no revisa IPs fuera de redes privadas.
-- CA6: Dado que el celular no está conectado a un Wi‑Fi, entonces "Buscar decos" está deshabilitado y dice "Conectate a un Wi‑Fi para buscar decos"; con un Wi‑Fi sin internet, la búsqueda y la conexión igual salen por el Wi‑Fi y nunca por los datos móviles.
+- CA6: Dado que el celular no está conectado a un Wi‑Fi, entonces "Buscar decos" y "Conectar" están deshabilitados y dice "Conectate a un Wi‑Fi para buscar decos"; si el Wi‑Fi se corta o cambia en medio de una búsqueda, la búsqueda se corta y la lista se vacía; con un Wi‑Fi sin internet, la búsqueda y la conexión igual salen por el Wi‑Fi y nunca por los datos móviles.
 - Detalles: RNF-18. Técnica tomada de ScrcspyJGX (`electron/portscan.cjs`, `lib.cjs`), verificada contra la TB009KA.
 
 **HU-21 · Verificar qué volvió después de reiniciar** (Ref. RU-11) · E4 · Técnico

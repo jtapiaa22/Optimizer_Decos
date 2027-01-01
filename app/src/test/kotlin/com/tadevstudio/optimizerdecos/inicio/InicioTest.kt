@@ -8,7 +8,9 @@ import com.tadevstudio.optimizerdecos.core.descubrimiento.DecoEncontrado
 import com.tadevstudio.optimizerdecos.core.descubrimiento.Descubridor
 import com.tadevstudio.optimizerdecos.core.descubrimiento.RespuestaAdb
 import com.tadevstudio.optimizerdecos.core.descubrimiento.Subred
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
@@ -89,17 +91,43 @@ class InicioTest {
         }
 
     @Test
-    fun `HU-20 CA6 al perder el Wi-Fi se borran los decos encontrados`() =
+    fun `HU-20 CA6 al perder el Wi-Fi con la busqueda a mitad se corta y no vuelve nada`() =
         runBlocking {
-            val i = Inicio(DescubridorFijo(listOf(tb009ka)), ConnectorQueAnota(), this)
+            val tarde = DecoEncontrado("192.168.0.20", 5555, RespuestaAdb.CNXN, "Otro", verificado = true)
+            val lento =
+                object : Descubridor {
+                    override fun buscar(
+                        subred: Subred,
+                        puertos: List<Int>,
+                    ): Flow<DecoEncontrado> =
+                        flow {
+                            emit(tb009ka)
+                            delay(200)
+                            emit(tarde)
+                        }
+                }
+            val i = Inicio(lento, ConnectorQueAnota(), this)
+            val busqueda = i.buscar(Subred("192.168.0.0/24", listOf("192.168.0.10", "192.168.0.20")))!!
+            while (i.estadoBusqueda.value.decos
+                    .isEmpty()
+            ) {
+                delay(5)
+            }
+            i.cambioDeRed()
+            assertTrue(busqueda.isCancelled)
+            delay(400)
+            assertEquals(EstadoBusqueda(), i.estadoBusqueda.value, "ni el deco de antes ni el que llegaba tarde")
+            assertTrue(i.buscar(Subred("192.168.1.0/24", listOf("192.168.1.5"))) != null, "se puede buscar en la red nueva")
+        }
+
+    @Test
+    fun `HU-20 un resultado repetido del mismo IP y puerto reemplaza al anterior`() =
+        runBlocking {
+            val sinVerificar = DecoEncontrado("192.168.0.10", 5555, null, null, verificado = false)
+            val verificado = DecoEncontrado("192.168.0.10", 5555, RespuestaAdb.CNXN, "TB009KA", verificado = true)
+            val i = Inicio(DescubridorFijo(listOf(sinVerificar, verificado)), ConnectorQueAnota(), this)
             i.buscar(Subred("192.168.0.0/24", listOf("192.168.0.10")))!!.join()
-            assertEquals(1, i.estadoBusqueda.value.decos.size)
-            i.sinWifi()
-            assertTrue(
-                i.estadoBusqueda.value.decos
-                    .isEmpty(),
-            )
-            assertNull(i.estadoBusqueda.value.red)
+            assertEquals(listOf(verificado), i.estadoBusqueda.value.decos)
         }
 
     @Test
