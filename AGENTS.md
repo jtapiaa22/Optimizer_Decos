@@ -33,7 +33,8 @@ fixtures/                Salidas reales de decos (getprop, packages-f, /proc/net
   Play Store/Play Services/GSF. La lista completa es la categoría `CRITICO` de `catalogo/catalogo.json` (criterios en D-13).
 - Toda acción: respaldo previo + confirmación + inversa registrada en el journal **antes** de ejecutar.
 - Un `pm` por comando, nunca encadenar con `;` o `&&`. Los nombres de paquete se validan con `^[a-zA-Z0-9_.]+$` antes de armar comandos.
-- Nada de `adb root`, `remount`, `rm` ni escribir en `/system` (Won't del MVP).
+- `adb root`, `remount` y `rm` en `/system` **solo** dentro de HU-23 (modo avanzado): respaldo completo antes, rutas exactas
+  `/system/app/<X>` o `/system/priv-app/<X>` y `adb unroot` en un `finally`. Nunca `disable-verity`. Fuera de HU-23, nada de root.
 - Lo que va a Claude sale solo de `PromptBuilder`. Nunca mandar `ro.serialno`, MAC, SSID, IPs, cuentas ni `settings`.
 - La API key nunca se loguea ni se guarda fuera del Keystore.
 - No confiar en `ro.build.version.release` ni en `/proc/meminfo`: usar `ro.build.version.sdk`, fingerprint y `/proc/zoneinfo`.

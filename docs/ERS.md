@@ -20,6 +20,8 @@ lo respalda, detecta software basura o malicioso, aplica la limpieza de forma re
 - Ficha real del deco (SDK real, RAM real, fingerprint, `ro.adb.secure`), desenmascarando los datos falseados.
 - Respaldo automático en el celular antes de cualquier cambio.
 - Escaneo y clasificación de apps con un catálogo de paquetes conocidos (crítico / malicioso / bloat / preguntar / desconocido).
+- Ataque a agentes persistentes **sin root**: orden documentado, quitar de accesibilidad, desinstalar la actualización de
+  `/data/app`, y "Reiniciar y verificar" para ver qué volvió.
 - Limpieza **reversible**: `pm disable-user`, `pm uninstall --user 0` y, si el firmware lo bloquea ("whitelist"),
   `pm suspend` + `appops RUN_ANY_IN_BACKGROUND ignore`. Deshacer por acción o total.
 - Detector de apps con conexiones o puertos raros (`/proc/net/tcp*` → uid → paquete) y señales de riesgo
@@ -30,7 +32,7 @@ lo respalda, detecta software basura o malicioso, aplica la limpieza de forma re
 
 **No incluye (límites, ver Won't en §3.4):**
 - Versión PC.
-- Borrar apps de `/system` (root/remount), ni nada que requiera `adb root`.
+- Borrar apps de `/system` con `adb root`: fuera del MVP, queda como Should (HU-23, modo avanzado). `adb disable-verity` nunca.
 - Analizar el código de un APK (decompilar) dentro de la app.
 - TizenTube/reemplazo de YouTube, apagar Play Store/Play Services.
 - Extras del repo: parche H.264, bootanimation, ver pantalla con audio, actualizar WebView.
@@ -75,6 +77,7 @@ lo respalda, detecta software basura o malicioso, aplica la limpieza de forma re
 | RU-07 | "Instalar JGXLauncher y desactivar el original que viene en el deco." |
 | RU-08 | "Instalar Descargol, que es mi app para pasar cosas y descargar apps." |
 | RU-09 | "Que otros técnicos la puedan usar sin romper decos." |
+| RU-11 | "Los virus de fábrica están en system: los desactivás o borrás y después de reiniciar vuelven. Por más peligroso que sea, hay que saber atacarlos." |
 | RU-10 | "Que la app figure a nombre de TADevStudio, con copyright, y que se sepa que es mía." |
 
 ### 3.2 Requisitos funcionales (RF)
@@ -98,6 +101,10 @@ lo respalda, detecta software basura o malicioso, aplica la limpieza de forma re
 | RF-16 | El sistema actualizará el catálogo desde un JSON publicado en GitHub, conservando la copia incluida si no hay red. | RU-04, RU-09 |
 | RF-17 | El sistema recordará al terminar que hay que cerrar la depuración ADB y comprobará si el puerto sigue abierto. | RU-09 |
 | RF-19 | El sistema buscará decos con ADB en la red local del celular probando los puertos habituales con el saludo ADB, y mostrará IP, puerto, nombre del modelo (si el deco lo informa) y si pide autorización. | RU-01 |
+| RF-20 | El sistema tendrá un modo avanzado, apagado por defecto y que se activa con confirmación, que permite seleccionar paquetes de sistema Desconocidos y habilita el borrado de `/system` (RF-23). | RU-09, RU-11 |
+| RF-21 | El sistema reiniciará el deco, reconectará y mostrará qué paquetes o conexiones volvieron respecto del journal, con la opción de reaplicar. | RU-11 |
+| RF-22 | El sistema neutralizará agentes sin root en el orden documentado: respaldo del APK, primero los que instalan, quitar de accesibilidad, desinstalar la actualización de `/data/app`, desactivar y verificar 0 conexiones. | RU-11 |
+| RF-23 | El sistema, en modo avanzado y si el deco acepta `adb root`, borrará de `/system` las carpetas de agentes con respaldo completo previo en el celular, y cerrará siempre con `adb unroot`. | RU-11 |
 | RF-18 | El sistema mostrará la autoría "© 2027 TADevStudio. Todos los derechos reservados." en la pantalla de inicio y en "Acerca de", junto con la versión. | RU-10 |
 
 ### 3.3 Requisitos no funcionales (RNF)
@@ -115,6 +122,7 @@ lo respalda, detecta software basura o malicioso, aplica la limpieza de forma re
 | RNF-08 | Usabilidad | Toda acción muestra en español qué hace y cómo se revierte antes de confirmarse. Cada botón principal (Escanear, Puertos raros, Recomendar, Instalar launcher) está a ≤ 2 toques de la pantalla del deco. |
 | RNF-09 | Costo | Antes de consultar a Claude se muestra el costo estimado; un análisis típico (≈300 paquetes) cuesta < US$ 0,30. |
 | RNF-18 | Eficiencia / red | La búsqueda revisa solo redes privadas (10/8, 172.16/12, 192.168/16), como máximo un /22 (si es más grande, el /24 del celular), y termina en ≤ 15 s en un /24 con los puertos habituales. |
+| RNF-19 | Seguridad (root) | Toda sesión con `adb root` termina en `adb unroot` aunque haya error o corte (test con un shell falso que falla a mitad); nunca se borra fuera de `/system/app/<X>` o `/system/priv-app/<X>`; nunca se ejecuta `disable-verity`. |
 | RNF-10 | Compatibilidad | Celular: Android 10+ (API 29). Decos: SDK 21 a 34. |
 
 **De la organización**
@@ -145,30 +153,34 @@ lo respalda, detecta software basura o malicioso, aplica la limpieza de forma re
 | Must | HU-19 Acerca de / autoría TADevStudio | E7 Cierre | 1 |
 | Must | HU-03 Respaldo automático | E2 Diagnóstico | 2 |
 | Must | HU-04 Escanear y clasificar apps | E3 Limpieza | 3 |
+| Must | T-06 Contrato §7: acciones QuitarAccesibilidad y DesinstalarActualizacion, respaldo de APK | E4 Seguridad | 4 |
 | Must | HU-05 Aplicar limpieza reversible | E3 Limpieza | 4 |
 | Must | HU-06 Deshacer acciones | E3 Limpieza | 4 |
 | Must | HU-07 Buscar apps abriendo puertos raros | E4 Seguridad | 5 |
 | Must | HU-08 Señales de riesgo por app | E4 Seguridad | 5 |
-| Must | HU-09 Configurar la API key | E5 Asistente | 6 |
-| Must | HU-10 Claude: recomendar qué borrar | E5 Asistente | 6 |
-| Must | HU-11 Claude: analizar conexiones raras | E5 Asistente | 7 |
-| Must | HU-12 Instalar JGX Launcher como Home | E6 Instalación | 7 |
-| Must | HU-13 Instalar Descargol | E6 Instalación | 8 |
-| Should | HU-14 Actualizar el catálogo desde GitHub | E3 Limpieza | 8 |
-| Should | HU-15 Cierre: recordar y comprobar ADB cerrado | E7 Cierre | 8 |
+| Must | HU-21 Verificar qué volvió después de reiniciar | E4 Seguridad | 6 |
+| Must | HU-22 Neutralizar agentes persistentes sin root | E4 Seguridad | 6 |
+| Must | HU-09 Configurar la API key | E5 Asistente | 7 |
+| Must | HU-10 Claude: recomendar qué borrar | E5 Asistente | 7 |
+| Must | HU-11 Claude: analizar conexiones raras | E5 Asistente | 8 |
+| Must | HU-12 Instalar JGX Launcher como Home | E6 Instalación | 8 |
+| Must | HU-13 Instalar Descargol | E6 Instalación | 9 |
+| Should | HU-23 Borrar agentes de /system (modo avanzado, con root) | E4 Seguridad | 10 |
+| Should | HU-14 Actualizar el catálogo desde GitHub | E3 Limpieza | 9 |
+| Should | HU-15 Cierre: recordar y comprobar ADB cerrado | E7 Cierre | 9 |
 | Could | HU-16 Animaciones a 0,5 (con inverso) | E3 Limpieza | — |
 | Could | HU-17 Informe de la caja para compartir (markdown) | E7 Cierre | — |
 | Could | HU-18 Proponer entrada nueva al catálogo desde un desconocido | E3 Limpieza | — |
 | Could | Conexión por pairing de depuración inalámbrica (Android 11+) | E1 Conexión | — |
 | Won't | Versión PC (posible más adelante reusando `:core` y `:adb`) | — | — |
-| Won't | Borrar de `/system` / cualquier cosa con `adb root` | — | — |
+| Won't | `adb disable-verity` o tocar el arranque del deco | — | — |
 | Won't | Análisis/decompilación de APKs dentro de la app | — | — |
 | Won't | TizenTube, apagar Play Store/Play Services | — | — |
 | Won't | Parche H.264, bootanimation, ver pantalla, WebView | — | — |
 | Won't | Claude ejecutando acciones sin confirmación | — | — |
 | Won't | Servidor propio, cuentas, cobro | — | — |
 
-Con menos de 5 h por semana, los sprints son de 1 semana y cada uno lleva unos 5–7 criterios de aceptación. El MVP se estima en 9 sprints (≈ 2 meses y medio).
+Con menos de 5 h por semana, los sprints son de 1 semana y cada uno lleva unos 5–7 criterios de aceptación. El MVP (Must) se estima en el Sprint 0 más 9 sprints (≈ 2 meses y medio); HU-23 (Should) queda para el Sprint 10.
 
 ### 3.5 Historias de usuario
 
@@ -188,6 +200,33 @@ Como técnico, quiero que la app encuentre sola los decos con ADB en la red, par
 - CA4: Tocar un deco encontrado conecta directamente (HU-01) con su IP y puerto.
 - CA5: Con el celular en una red /24, la búsqueda termina en ≤ 15 s y no revisa IPs fuera de redes privadas.
 - Detalles: RNF-18. Técnica tomada de ScrcspyJGX (`electron/portscan.cjs`, `lib.cjs`), verificada contra la TB009KA.
+
+**HU-21 · Verificar qué volvió después de reiniciar** (Ref. RU-11) · E4 · Técnico
+Como técnico, quiero reiniciar el deco desde la app y ver si algo volvió, para no entregar una caja que se "reinfecta" sola.
+- CA1: Cuando toco "Reiniciar y verificar", antes veo el aviso "Algunos decos quedan sin Wi‑Fi al reiniciar por ADB: si no vuelve en 2 minutos, desenchufalo y enchufalo" y confirmo.
+- CA2: Dado que el deco vuelve, la app reconecta sola (reintenta hasta 3 min) y compara el estado con el journal.
+- CA3: Dado un paquete que la app había desactivado o quitado y ahora está activo o instalado de nuevo, entonces aparece en "Volvió" con lo que cambió (reactivado / reinstalado / actualización en `/data/app` / accesibilidad).
+- CA4: Dado un paquete en "Volvió", entonces puedo "Reaplicar" (vuelve al Ejecutor con confirmación).
+- CA5: Dado un uid que volvió a tener conexiones (HU-07), entonces se marca en "Volvió".
+- Detalles: RNF-07. Casos reales: launcher de fábrica que se reactiva en cada reinicio (TV BOX-3), sysplugin que reinstala tvh (D9 PRO), D9 que queda sin Wi‑Fi al reiniciar por ADB.
+
+**HU-22 · Neutralizar agentes persistentes sin root** (Ref. RU-11) · E4 · Técnico
+Como técnico, quiero que la app ataque los agentes en el orden que ya funcionó, para que no se reinstalen ni se reactiven.
+- CA1: Dados varios agentes MALICIOSO, cuando toco "Neutralizar agentes", entonces el plan los ordena empezando por los que pueden instalar apps (`INSTALL_PACKAGES`), como en la TV BOX-3.
+- CA2: Antes de tocar nada, el APK de cada agente se copia al celular (`pm path` + pull) y se verifica el tamaño; si falla, ese agente no se toca.
+- CA3: Dado un agente en `enabled_accessibility_services`, entonces se quita de esa lista y el valor anterior queda como inverso en el journal.
+- CA4: Dado un agente de sistema con actualización en `/data/app`, entonces se desinstala la actualización (`pm uninstall` sin `--user`, vuelve a la versión de `/system`) y después se desactiva; el inverso reinstala el APK respaldado.
+- CA5: Al terminar, se comprueba que el uid de cada agente tiene 0 conexiones (HU-07) y se ofrece "Reiniciar y verificar" (HU-21).
+- Detalles: RNF-01, RNF-02. Usa las acciones nuevas del contrato §7 (T-06). Orden tomado de `devices/tvbox-3-rk322x` y `devices/d9pro-hisilicon`.
+
+**HU-23 · Borrar agentes de /system (modo avanzado, con root)** (Ref. RU-11) · E4 · Técnico (Should)
+Como técnico, quiero borrar de `/system` los agentes que vuelven igual, para eliminarlos del todo en los decos que lo permiten.
+- CA1: Solo aparece con el modo avanzado activo y si el deco acepta `adb root`; si no, se explica por qué no está disponible.
+- CA2: Antes de borrar, la carpeta completa (`/system/app/X` o `/system/priv-app/X`) se copia al celular y se compara archivo por archivo (tamaño); si falta algo o no coincide, no se borra nada.
+- CA3: Si `remount` falla, se informa el motivo (p. ej. `/dev/root` de solo lectura o dm-verity) y no se intenta nada más; `disable-verity` no se ofrece.
+- CA4: Solo se borran rutas que sean exactamente `/system/app/<nombre>` o `/system/priv-app/<nombre>` de un paquete MALICIOSO o confirmado por el técnico escribiendo "BORRAR".
+- CA5: Pase lo que pase (error, corte, cancelación), la sesión termina con `adb unroot`; después se vuelve a desinstalar lo que reapareció desde `/data/app` y se ofrece HU-21.
+- Detalles: RNF-19. Volver atrás = copiar la carpeta respaldada (sin probar en cajas reales, igual que el `restore.ps1` del repo). `/system/preinstall` (288 MB en la D9) entra como un caso más.
 
 **HU-02 · Ver la ficha real del deco** (Ref. RU-02) · E2 · Técnico
 Como técnico, quiero ver los datos reales del deco, para no prometer nada en base a datos falseados.
@@ -211,6 +250,8 @@ Como técnico, quiero escanear las apps del deco y verlas clasificadas, para sab
 - CA2: Dado `com.android.systemui`, cuando escaneo, entonces aparece como Crítico y sin casilla para seleccionar.
 - CA3: Dado un paquete que no está en el catálogo, cuando escaneo, entonces aparece como Desconocido con sus datos (sistema/usuario, versión, instalado por).
 - CA4: Dado un deco con 300 paquetes, cuando escaneo, entonces la lista completa aparece en ≤ 30 s.
+- CA5: Dado un paquete Desconocido de `/system`, entonces aparece sin casilla y con "Activá el modo avanzado para seleccionarlo"; con el modo avanzado activo se puede seleccionar.
+- CA6: Dado un paquete Desconocido instalado por el usuario (`/data/app`), entonces se puede seleccionar siempre.
 - Detalles: RNF-06, RNF-14.
 
 **HU-05 · Aplicar limpieza reversible** (Ref. RU-04) · E3 · Técnico
@@ -320,4 +361,5 @@ sprint 3). HU-10/HU-11 dependen de HU-09. Las cosas de "desarrollador" (esquelet
 | RU-07 | RF-14 | HU-12 | `:core` instalador, `:adb` | LauncherInstallTest |
 | RU-08 | RF-15 | HU-13 | `:core` instalador | ReleaseTest |
 | RU-09 | RF-07, RF-17 | HU-05 CA5, HU-15 | `:core` acciones | EjecutorTest |
+| RU-11 | RF-20, RF-21, RF-22, RF-23 | HU-04 CA5-6, HU-21, HU-22, HU-23 | `:core` acciones, red, agentes | EjecutorTest, VerificacionTest, AgentesTest, RootTest |
 | RU-10 | RF-18 | HU-19 | `:app` AcercaDe | AcercaDeTest |
