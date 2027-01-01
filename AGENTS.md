@@ -44,6 +44,9 @@ fixtures/                Salidas reales de decos (getprop, packages-f, /proc/net
 ## Tests
 - Cada CA tiene su test con el código en el nombre: `` @Test fun `HU-04 CA2 systemui es critico y no seleccionable`() ``.
 - Lógica de `:core` probada con `FakeShell` y fixtures reales de `fixtures/`.
+- Los fixtures nuevos se capturan con `tools/capturar-fixtures.py` (sanea serie/MAC/IPs) y se revisan antes de commitear.
+- Si un test lee archivos fuera de `src/` (p. ej. `fixtures/`), declaralos como `inputs` de la tarea `test`: si no, Gradle
+  da el test por "al día" y no lo corre (pasó en T-03).
 - Lo que solo se verifica en un deco real se anota en el PR (modelo del deco, sin su IP, y resultado).
 
 ## Comandos

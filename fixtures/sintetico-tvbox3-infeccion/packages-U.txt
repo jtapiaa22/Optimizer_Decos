@@ -1,0 +1,4 @@
+package:com.core.rss uid:10057
+package:com.google.android.gms uid:10021
+package:com.android.rockchips.netservice uid:1000
+package:com.android.systemui uid:10016
