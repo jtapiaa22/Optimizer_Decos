@@ -19,3 +19,6 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
 }
+
+// Los tests leen fixtures/ de la raíz: si cambia un fixture, los tests se vuelven a correr.
+tasks.test { inputs.dir(rootProject.file("fixtures")).withPropertyName("fixtures") }

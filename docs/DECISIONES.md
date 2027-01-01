@@ -56,5 +56,10 @@ se anuncian por mDNS, y el deco devuelve su modelo en el saludo. Verificado: la 
 Descartado por ahora: mDNS (`_adb-tls-connect._tcp`, solo Android 11+ con depuración inalámbrica; queda como Could) y barrer los
 65535 puertos de un equipo ("Buscar puerto" de ScrcspyJGX; Could si aparece un deco con puerto raro).
 
+**D-14 · Herramientas de desarrollo en Python** (2027-01-01, T-03)
+`tools/capturar-fixtures.py` está en Python, fuera del stack de la app: es una herramienta de la PC para capturar y sanear
+fixtures, no se empaqueta ni la usa Gradle. Se corre con `python -I`. Descartado: hacerla en Kotlin (más lenta de iterar para
+un script de texto).
+
 ## Retrospectivas
 (Se agregan al cerrar cada sprint: ¿qué salió bien?, ¿qué falló?, ¿qué regla nueva va a AGENTS.md?)

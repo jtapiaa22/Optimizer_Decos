@@ -1,0 +1,15 @@
+package:com.lz.sysplugin
+package:com.google.android.onetimeinitializer
+package:com.android.htmlviewer
+package:com.android.backupconfirm
+package:com.example.himac
+package:com.android.sharedstoragebackup
+package:com.hivendor.higallery
+package:com.dyos.factorytest
+package:com.google.android.syncadapters.contacts
+package:com.google.android.partnersetup
+package:com.google.android.backuptransport
+package:com.android.bookmarkprovider
+package:com.hivendor.android.music
+package:com.droidlogic.mboxlauncher
+package:com.android.wallpaperbackup
