@@ -22,6 +22,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,11 +31,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.tadevstudio.optimizerdecos.acercade.AcercaDe
+import com.tadevstudio.optimizerdecos.acercade.PantallaAcercaDe
 import com.tadevstudio.optimizerdecos.inicio.Inicio
 import com.tadevstudio.optimizerdecos.inicio.InicioViewModel
 import com.tadevstudio.optimizerdecos.inicio.etiqueta
@@ -45,7 +47,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
-                Surface(Modifier.fillMaxSize()) { PantallaInicio() }
+                Surface(Modifier.fillMaxSize()) {
+                    var acercaDe by rememberSaveable { mutableStateOf(false) }
+                    if (acercaDe) PantallaAcercaDe(alVolver = { acercaDe = false }) else PantallaInicio(alAcercaDe = { acercaDe = true })
+                }
             }
         }
     }
@@ -53,7 +58,10 @@ class MainActivity : ComponentActivity() {
 
 /** Inicio: el deco conectado, los recientes (HU-01), buscar en la red (HU-20) o ingresar IP y puerto. */
 @Composable
-private fun PantallaInicio(vm: InicioViewModel = viewModel()) {
+private fun PantallaInicio(
+    alAcercaDe: () -> Unit,
+    vm: InicioViewModel = viewModel(),
+) {
     val busqueda by vm.inicio.estadoBusqueda.collectAsStateWithLifecycle()
     val conexion by vm.inicio.estadoConexion.collectAsStateWithLifecycle()
     val wifi by vm.wifi.subred.collectAsStateWithLifecycle()
@@ -141,6 +149,9 @@ private fun PantallaInicio(vm: InicioViewModel = viewModel()) {
             onClick = { vm.inicio.conectar(host, puerto.toInt()) },
         ) { Text("Conectar") }
 
-        Text(stringResource(R.string.copyright), style = MaterialTheme.typography.labelSmall)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(AcercaDe.PIE, style = MaterialTheme.typography.labelSmall)
+            TextButton(onClick = alAcercaDe) { Text("Acerca de") }
+        }
     }
 }
