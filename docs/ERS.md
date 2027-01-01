@@ -353,7 +353,7 @@ sprint 3). HU-10/HU-11 dependen de HU-09. Las cosas de "desarrollador" (esquelet
 ### 5.2 Planilla de trazabilidad
 | RU | RF | HU | Módulo | Test |
 |---|---|---|---|---|
-| RU-01 | RF-01, RF-02, RF-19 | HU-01, HU-20 | `:adb` AdbConnector, `:core` descubrimiento, `:app` Conexión | SaludoAdbTest, SubredTest, SocketDescubridorTest, InicioTest |
+| RU-01 | RF-01, RF-02, RF-19 | HU-01, HU-20 | `:adb` AdbConnector, `:core` descubrimiento, `:core` diagnostico, `:app` Conexión | SaludoAdbTest, SubredTest, SocketDescubridorTest, InicioTest, RecientesTest, IdentidadTest |
 | RU-02 | RF-03 | HU-02 | `:core` diagnostico | FichaTest |
 | RU-03 | RF-04, RF-08 | HU-03, HU-06 | `:core` respaldo, acciones/journal | RespaldoTest, JournalTest |
 | RU-04 | RF-05, RF-06, RF-10, RF-16 | HU-04, HU-05, HU-08, HU-14 | `:core` catalogo, acciones, riesgo | CatalogoTest, EjecutorTest, RiesgoTest |
