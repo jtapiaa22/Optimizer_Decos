@@ -1,0 +1,53 @@
+# Decisiones
+
+Formato: D-XX · decisión · por qué · qué se descartó.
+
+**D-01 · El celular hace de cliente ADB por Wi‑Fi** (2027-01-01)
+Por qué: es el mismo flujo que ya funciona desde la PC en todas las cajas documentadas, no instala nada en el deco y puede hacer
+`pm disable-user`, `uninstall --user 0`, leer `/proc/net/tcp`. Descartado: app instalada en el deco (sin root no puede desinstalar
+apps de sistema) y solo PC (no cumple "sin PC").
+
+**D-02 · Solo acciones reversibles en el MVP** (2027-01-01)
+Por qué: la app la van a usar otros técnicos; todo tiene que poder deshacerse desde el celular. Descartado por ahora: borrar de
+`/system` con `adb root` (más potente, pero irreversible sin respaldo del firmware y solo anda en algunos userdebug).
+Consecuencia conocida: agentes que se reinstalan (sysplugin, hiRMService) pueden volver; se documenta en el motivo del catálogo.
+
+**D-03 · Claude recomienda, nunca ejecuta** (2027-01-01)
+Por qué: un error de la IA en un deco ajeno no se puede permitir. Sus respuestas pasan por `sanear()` (descarta críticos) y solo
+preseleccionan. Descartado: modo automático.
+
+**D-04 · Cada técnico usa su propia API key** (2027-01-01)
+Por qué: sin servidor propio ni costos centralizados. Se guarda cifrada con Android Keystore. Descartado: backend propio con una key.
+
+**D-05 · Modelo `claude-opus-5-5` con salida estructurada** (2027-01-01)
+Por qué: es el modelo por defecto actual ($4 / $20 por millón de tokens de entrada/salida). Un análisis de ~300 paquetes ronda los 15k tokens de entrada
+y unos pocos miles de salida: ≈ US$ 0,10–0,25. Salida JSON con `output_config.format`, `fallbacks: "default"` ante rechazos.
+Si el costo molesta, se evalúa Sonnet 5.5 como decisión aparte, midiendo calidad.
+
+**D-06 · Kotlin + Compose, Gradle multimódulo `:core` / `:adb` / `:app`** (2027-01-01)
+Por qué: Descargol e IPTV JGX ya están en Kotlin; `:core` y `:adb` son JVM puros, así que se testean en la PC y servirían para una
+versión PC con Compose Multiplatform. Descartado: Flutter/RN (el ADB igual sería nativo), Views clásicas (más lento de armar).
+
+**D-07 · ADB con `dadb` 2.0.0** (2027-01-01, **confirmado en T-02**)
+Por qué: cliente ADB en Kotlin puro, conecta por TCP con clave RSA e instala APKs. Riesgo: que falle en algún deco; se valida con
+el spike contra un deco real desde el S9 antes de construir encima. Alternativa si falla: `libadb-android`.
+
+**D-08 · Catálogo = JSON en el repo + copia incluida en la app** (2027-01-01)
+Por qué: cuando aparece un paquete nuevo en una caja, se agrega al JSON y les llega a todos los técnicos sin sacar versión.
+
+**D-09 · Celular mínimo Android 10 (API 29)** (2027-01-01)
+Por qué: el equipo de pruebas es un Samsung S9 (Snapdragon) y simplifica almacenamiento y Keystore.
+
+**D-10 · Build y pruebas en la PC del autor** (2027-01-01)
+Por qué: decisión del autor. El celular se usa para probar la app contra los decos. Si más adelante se quiere desarrollar solo
+desde el celular, se agrega GitHub Actions como tarea aparte.
+
+**D-11 · Toolchain: AGP 8.13.2, Kotlin 2.1.21, Gradle 8.13, compileSdk 35, JDK 21** (2027-01-01)
+Por qué: es la que ya funciona en IPTV JGX. Android Studio trae JBR 25, que Kotlin 2.1 no reconoce: Gradle se corre con
+`JAVA_HOME` apuntando al Temurin 21. Subir Kotlin/AGP es una tarea `chore` aparte.
+
+**Resultado T-02 (2027-01-01):** desde el Samsung S9 (Android 10) con dadb, conexión a la TB009KA (HiSilicon, puerto 3222,
+`ro.adb.secure` vacío) en 2,4 s; `getprop` OK. Falta probar un deco con `ro.adb.secure=1` (aviso de autorización), p. ej. Flow.
+
+## Retrospectivas
+(Se agregan al cerrar cada sprint: ¿qué salió bien?, ¿qué falló?, ¿qué regla nueva va a AGENTS.md?)
