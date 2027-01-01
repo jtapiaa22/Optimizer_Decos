@@ -153,6 +153,7 @@ lo respalda, detecta software basura o malicioso, aplica la limpieza de forma re
 | Must | HU-19 Acerca de / autoría TADevStudio | E7 Cierre | 1 |
 | Must | HU-03 Respaldo automático | E2 Diagnóstico | 2 |
 | Must | HU-04 Escanear y clasificar apps | E3 Limpieza | 3 |
+| Must | T-05 Firma del APK release con la clave de TADevStudio (keystore fuera del repo) | — | 2 |
 | Must | T-06 Contrato §7: acciones QuitarAccesibilidad y DesinstalarActualizacion, respaldo de APK | E4 Seguridad | 4 |
 | Must | HU-05 Aplicar limpieza reversible | E3 Limpieza | 4 |
 | Must | HU-06 Deshacer acciones | E3 Limpieza | 4 |

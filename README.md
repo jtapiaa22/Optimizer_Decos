@@ -22,3 +22,13 @@ export JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-21.0.12.101-hotspot"
 ./gradlew :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
+
+### Release firmado (T-05, D-19)
+El release se firma con la clave de TADevStudio si están las variables de usuario `OPTIMIZER_DECOS_KEYSTORE` (ruta del `.jks`)
+y `OPTIMIZER_DECOS_KEYSTORE_PASS`. Sin ellas sale `app-release-unsigned.apk`. El keystore nunca va al repo.
+```
+./gradlew :app:assembleRelease
+apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk   # CN=TADevStudio
+```
+Guardá una copia del `.jks` y de su contraseña fuera de la PC: sin ellos no se puede actualizar la app ya instalada.
+La versión firmada y la debug no se pisan: para pasar de una a otra hay que desinstalar.

@@ -122,6 +122,16 @@ tabla caliente andaba, por eso no salió en las primeras pruebas. Lo que se prob
    enseguida en vez de esperar 600 ms).
 Descartado: subir el timeout de conexión (un /24 pasaría los 20 s) y leer la tabla ARP (Android 10+ no la deja leer a las apps).
 
+**D-19 · Firma propia de TADevStudio, con el keystore y la contraseña fuera del repo** (2027-01-01, T-05)
+Por qué: el APK que se instala en los celulares de los técnicos tiene que salir siempre con la misma firma, o Android no deja
+actualizarlo. Keystore PKCS12, RSA 4096, 30 años, alias `tadevstudio`, `CN=TADevStudio`. Vive en `D:\claves\optimizer-decos\`
+y Gradle lo toma de las variables de usuario `OPTIMIZER_DECOS_KEYSTORE` (ruta) y `OPTIMIZER_DECOS_KEYSTORE_PASS` (contraseña,
+generada al azar y nunca impresa). Sin esas variables el release sale **sin firmar**, nunca con la clave de debug. **Si se pierde
+el keystore o la contraseña, no se puede publicar una actualización**: el autor guarda una copia de los dos fuera de la PC.
+Huella SHA-256 del certificado: `30d457225a7e773e6c00e395043fed5944e2ad204defa0b7296554e9ea7243a0`.
+Descartado: `keystore.properties` en la raíz (contraseña en texto plano junto al código) y firmar el release con la clave de debug
+(lo que había desde T-01).
+
 ## Retrospectivas
 (Se agregan al cerrar cada sprint: ¿qué salió bien?, ¿qué falló?, ¿qué regla nueva va a AGENTS.md?)
 
