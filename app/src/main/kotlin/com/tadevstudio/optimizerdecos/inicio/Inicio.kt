@@ -27,6 +27,9 @@ data class EstadoConexion(
     val texto: String = "",
 )
 
+/** ADB con TLS (depuración inalámbrica de Android 11+) necesita emparejar, y eso es Could: se muestra pero no se toca. */
+fun sePuedeTocar(d: DecoEncontrado): Boolean = d.respuesta != RespuestaAdb.STLS
+
 /** Cómo se ve cada deco encontrado en la lista (HU-20 CA1-CA3). */
 fun etiqueta(d: DecoEncontrado): String {
     val direccion = "${d.ip}:${d.puerto}"
@@ -70,8 +73,13 @@ class Inicio(
         }
     }
 
-    /** HU-20 CA4: tocar un deco encontrado conecta con su IP y puerto. */
-    fun tocar(deco: DecoEncontrado): Job? = conectar(deco.ip, deco.puerto)
+    /** HU-20 CA6: se perdió el Wi‑Fi. Los decos encontrados ya no sirven: tocarlos saldría por los datos móviles. */
+    fun sinWifi() {
+        busqueda.value = EstadoBusqueda()
+    }
+
+    /** HU-20 CA4: tocar un deco encontrado conecta con su IP y puerto. Con ADB por TLS no: todavía no se puede. */
+    fun tocar(deco: DecoEncontrado): Job? = if (sePuedeTocar(deco)) conectar(deco.ip, deco.puerto) else null
 
     fun conectar(
         host: String,
@@ -104,7 +112,7 @@ class Inicio(
     }
 
     companion object {
-        const val SIN_WIFI = "Conectá el celular al Wi‑Fi de la misma red que el deco y volvé a buscar."
+        const val SIN_WIFI = "Conectate a un Wi‑Fi para buscar decos: sin Wi‑Fi no hay red local donde buscar."
         const val NINGUNO = "No se encontraron decos. Revisá que tengan la depuración ADB activada o ingresá IP y puerto a mano."
         private val PROPIEDADES =
             listOf(

@@ -97,5 +97,23 @@ nadie". Probando todo en todos, con 128 sockets un /24 tardó 18,4 s (RNF-18 pid
 (PC en la misma red, 2027-01-01). Descartado: hacer ping (`isReachable` no es confiable sin root en Android) o leer la tabla ARP
 (Android 10+ la bloquea a las apps).
 
+**D-17 · Solo Wi‑Fi: sin Wi‑Fi no se busca, y todo sale por el Wi‑Fi** (2027-01-01, revisión de HU-20)
+Por qué: sin Wi‑Fi el celular no está en la red del deco, así que no hay dónde buscar (pedido del autor: "que no pueda buscar si
+no está conectado a un Wi‑Fi"). Y la revisión en frío encontró que, con un Wi‑Fi sin internet, Android deja los datos móviles como
+red activa y un `Socket()` sin atar sale por ahí. La app escucha solo redes Wi‑Fi (`NetworkCallback`) y mientras hay una ata el
+proceso entero a esa red (`bindProcessToNetwork`): cubre la búsqueda y dadb sin cambiar contratos. Descartado: pasar una
+`SocketFactory` a cada socket: `Dadb.create` no la acepta y abre sus propios `Socket` (revisado en el jar de dadb 2.0.0). **Pendiente para HU-09/HU-10:** las llamadas a Claude necesitan internet; si el
+Wi‑Fi no tiene, van a tener que salir por los datos con `Network.socketFactory` de la red de datos.
+
+**D-18 · Repaso final del 5555 y el 3222 (ARP frío)** (2027-01-01, revisión de HU-20)
+Por qué: en el S9, con el Wi‑Fi recién conectado, la búsqueda no encontraba la TB009KA (3 de 3 intentos) aunque desde la consola
+del celular el 3222 contestaba a los 6 s y conectar a mano andaba. Al terminar, la tabla de vecinos tenía 168 IPs en FAILED, 42 en
+INCOMPLETE y el deco ya alcanzable. Con la tabla ARP vacía, cada puerto manda una ráfaga de ~250 pedidos ARP por las IPs vacías y en
+la ráfaga se pierde el del deco; con la tabla caliente andaba, por eso no salió en las primeras pruebas. Al final de la vuelta el
+deco ya está resuelto, así que se repasan los puertos donde aparecieron decos (5555 y 3222, ~1,2 s) y cada IP:puerto se informa una
+vez. Probado y descartado: una pausa de 1,5 s después del 5555 (siguió fallando 3 de 3). Descartado también: subir el timeout de
+conexión (un /24 pasaría los 20 s) y leer la tabla ARP (Android 10+ no la deja leer a las apps). Límite conocido: un deco en otro
+puerto con el ARP frío puede no aparecer en la primera búsqueda; la segunda, con la tabla caliente, lo encuentra.
+
 ## Retrospectivas
 (Se agregan al cerrar cada sprint: ¿qué salió bien?, ¿qué falló?, ¿qué regla nueva va a AGENTS.md?)

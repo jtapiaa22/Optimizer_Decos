@@ -17,11 +17,13 @@ import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.SocketTimeoutException
+import java.util.concurrent.ConcurrentHashMap
 
 /**
- * §10 con `java.net.Socket` (técnica de ScrcspyJGX, D-12). Prueba cada puerto en todos los equipos, empezando por el 5555.
- * No se puede saltear un equipo que no contestó el 5555: hay decos que descartan en silencio los puertos cerrados (la TB009KA
- * solo contesta en el 3222), así que "no contestó" no quiere decir "no hay nadie" (D-16).
+ * §10 con `java.net.Socket` (técnica de ScrcspyJGX, D-12). Prueba cada puerto en todos los equipos, el 5555 primero (D-16), y al
+ * final repasa los puertos de [puertosRepaso] (D-18): con la tabla ARP del celular vacía (Wi‑Fi recién conectado), cada puerto
+ * manda una ráfaga de ~250 pedidos ARP por las IPs vacías y en esa ráfaga se pierde el del deco. Al terminar la primera vuelta el
+ * deco ya está en la tabla ARP y el repaso le habla directo. Cada IP:puerto se informa una sola vez.
  */
 class SocketDescubridor(
     private val timeoutConexionMs: Int = 600,
@@ -30,6 +32,8 @@ class SocketDescubridor(
     private val maxSockets: Int = 256,
     /** El 5555 abierto y callado se informa "sin verificar" (HU-20 CA3). */
     private val puertoSinVerificar: Int = 5555,
+    /** Puertos que se vuelven a probar al final (D-18): donde aparecieron decos en las cajas documentadas. */
+    private val puertosRepaso: List<Int> = listOf(5555, 3222),
 ) : Descubridor {
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun buscar(
@@ -40,10 +44,18 @@ class SocketDescubridor(
             if (puertos.isEmpty()) return@channelFlow
             // Los sockets bloquean el hilo: hasta maxSockets a la vez, aparte del límite de 64 de Dispatchers.IO.
             val io = Dispatchers.IO.limitedParallelism(maxSockets)
-            coroutineScope {
-                for (puerto in puertos) {
-                    for (ip in subred.hosts) {
-                        launch(io) { sondear(ip, puerto)?.let { send(it) } }
+            val informados = ConcurrentHashMap.newKeySet<Pair<String, Int>>()
+
+            suspend fun probar(
+                ip: String,
+                puerto: Int,
+            ) {
+                sondear(ip, puerto)?.let { if (informados.add(ip to puerto)) send(it) }
+            }
+            for (vuelta in listOf(puertos, puertosRepaso.filter { it in puertos })) {
+                coroutineScope {
+                    for (puerto in vuelta) {
+                        for (ip in subred.hosts) launch(io) { probar(ip, puerto) }
                     }
                 }
             }
@@ -64,17 +76,24 @@ class SocketDescubridor(
         return socket.use { saludar(it, ip, puerto) }
     }
 
+    /** Lo que llegó tras el saludo. [callado] = no llegó nada y la conexión siguió abierta hasta el límite. */
+    private class Lectura(
+        val bytes: ByteArray,
+        val callado: Boolean,
+    )
+
     private fun saludar(
         socket: Socket,
         ip: String,
         puerto: Int,
     ): DecoEncontrado? {
-        val buf =
+        val lectura =
             try {
                 leerRespuesta(socket)
             } catch (e: IOException) {
-                ByteArray(0)
+                Lectura(ByteArray(0), callado = false) // se cortó: no es "abierto sin respuesta"
             }
+        val buf = lectura.bytes
         val respuesta = SaludoAdb.respuesta(buf)
         return when {
             respuesta != null -> {
@@ -87,14 +106,17 @@ class SocketDescubridor(
                     }
                 DecoEncontrado(ip, puerto, respuesta, nombre, verificado = true)
             }
-            puerto == puertoSinVerificar -> DecoEncontrado(ip, puerto, null, null, verificado = false)
+            // HU-20 CA3: solo el 5555 abierto y callado (un adbd viejo con otro cliente). Si contesta otra cosa o corta, no es un deco.
+            puerto == puertoSinVerificar && lectura.callado -> DecoEncontrado(ip, puerto, null, null, verificado = false)
             else -> null
         }
     }
 
-    /** Manda el CNXN y lee hasta tener la cabecera (y, si es CNXN, el banner), o hasta que pase el tiempo del saludo. */
-    private fun leerRespuesta(socket: Socket): ByteArray {
-        socket.soTimeout = timeoutSaludoMs
+    /**
+     * Manda el CNXN y lee hasta tener la cabecera (y, si es CNXN, el banner). El límite del saludo es total, no por lectura:
+     * cada lectura espera solo lo que queda.
+     */
+    private fun leerRespuesta(socket: Socket): Lectura {
         socket.getOutputStream().apply {
             write(SaludoAdb.paqueteCnxn())
             flush()
@@ -103,22 +125,24 @@ class SocketDescubridor(
         val leido = ByteArrayOutputStream()
         val trozo = ByteArray(4096)
         val limite = System.nanoTime() + timeoutSaludoMs * 1_000_000L
-        while (System.nanoTime() < limite) {
+        while (true) {
+            val quedaMs = (limite - System.nanoTime()) / 1_000_000L
+            if (quedaMs <= 0) return Lectura(leido.toByteArray(), callado = leido.size() == 0)
+            socket.soTimeout = quedaMs.toInt().coerceAtLeast(1)
             val n =
                 try {
                     entrada.read(trozo)
                 } catch (e: SocketTimeoutException) {
-                    break
+                    return Lectura(leido.toByteArray(), callado = leido.size() == 0)
                 }
-            if (n < 0) break
+            if (n < 0) return Lectura(leido.toByteArray(), callado = false) // el otro lado cerró
             leido.write(trozo, 0, n)
             val b = leido.toByteArray()
             if (b.size < SaludoAdb.LARGO_CABECERA) continue
             val r = SaludoAdb.respuesta(b)
             val total = SaludoAdb.LARGO_CABECERA + SaludoAdb.largoDatos(b).coerceAtMost(MAX_BANNER)
-            if (r != RespuestaAdb.CNXN || b.size >= total) return b
+            if (r != RespuestaAdb.CNXN || b.size >= total) return Lectura(b, callado = false)
         }
-        return leido.toByteArray()
     }
 
     private companion object {
