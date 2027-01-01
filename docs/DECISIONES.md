@@ -56,6 +56,22 @@ se anuncian por mDNS, y el deco devuelve su modelo en el saludo. Verificado: la 
 Descartado por ahora: mDNS (`_adb-tls-connect._tcp`, solo Android 11+ con depuración inalámbrica; queda como Could) y barrer los
 65535 puertos de un equipo ("Buscar puerto" de ScrcspyJGX; Could si aparece un deco con puerto raro).
 
+**D-13 · Criterios del catálogo semilla** (2027-01-01, T-04; corregido tras la revisión del PR #2)
+- **Si algo es Won't o el prompt dice "nunca desactives", es CRITICO** (no se puede ofrecer): Play Store, Play Services, GSF,
+  núcleo del sistema, teclado, Bluetooth, entradas, proveedores (`com.android.providers.*`, salvo calendario).
+- **CRITICO tiene dos sentidos a propósito:** "si lo tocás se rompe el sistema" y "app que instala la optimización" (JGX Launcher,
+  IPTV JGX, Descargol `com.jgx.downloader`, Downloader 1.5.1, TizenTube). En los dos casos el `Ejecutor` rechaza la acción, que es
+  lo que se busca. El `motivo` dice cuál de los dos es.
+- **PREGUNTAR** para lo que depende del cliente: voz, actualizaciones (Adups, Flow, Skyworth), TalkBack, apps de pendrives, cast,
+  navegadores, YouTube, y **la gestión remota y el aprovisionamiento de Flow** (TR-069/369, provisioncheck, XMPP), porque un cliente
+  que paga el servicio lo necesita y el equipo es del operador.
+- `com.hivendor.android.hiRMService` va en PREGUNTAR, no en MALICIOSO: en la segunda D9 PRO reinstaló sysplugin/tvh, pero en la
+  TB009KA se dejó activo a propósito y la caja anda bien (captura del 2027-01-01: sigue en `enabled_accessibility_services`).
+- Los de Flow con whitelist: el `Ejecutor` detecta "is in whitelist" y pasa a suspender (§7).
+- Exacto gana sobre prefijo: `com.android.providers.calendar` (BLOAT) le gana a `com.android.providers.*` (CRITICO).
+- El fabricante usa nombres distintos según la caja (`com.hivendor.*` en la TB009KA, `com.hisilicon.*` en la D9 PRO): se cargan los dos.
+- Un test recorre los fixtures y falla si un paquete de `/system` queda DESCONOCIDO: cada caja nueva capturada obliga a clasificarlo.
+
 **D-14 · Herramientas de desarrollo en Python** (2027-01-01, T-03)
 `tools/capturar-fixtures.py` está en Python, fuera del stack de la app: es una herramienta de la PC para capturar y sanear
 fixtures, no se empaqueta ni la usa Gradle. Se corre con `python -I`. Descartado: hacerla en Kotlin (más lenta de iterar para

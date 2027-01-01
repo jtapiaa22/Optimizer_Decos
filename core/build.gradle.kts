@@ -21,4 +21,7 @@ dependencies {
 }
 
 // Los tests leen fixtures/ de la raíz: si cambia un fixture, los tests se vuelven a correr.
-tasks.test { inputs.dir(rootProject.file("fixtures")).withPropertyName("fixtures") }
+tasks.test {
+    inputs.dir(rootProject.file("fixtures")).withPropertyName("fixtures")
+    inputs.dir(rootProject.file("catalogo")).withPropertyName("catalogo")
+}
