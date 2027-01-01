@@ -13,7 +13,13 @@ class InicioViewModel(
     app: Application,
 ) : AndroidViewModel(app) {
     val wifi = RedWifi(app).also { it.empezar() }
-    val inicio = Inicio(SocketDescubridor(), DadbConnector(File(app.filesDir, "adb")), viewModelScope)
+    val inicio =
+        Inicio(
+            SocketDescubridor(),
+            DadbConnector(File(app.filesDir, "adb")),
+            viewModelScope,
+            Recientes(PreferenciasRecientes(app)),
+        )
 
     init {
         // HU-20 CA6: al perder el Wi‑Fi o pasar a otro (onAvailable del nuevo llega antes que onLost del viejo).
@@ -30,5 +36,8 @@ class InicioViewModel(
         inicio.buscar(wifi.subred.value)
     }
 
-    override fun onCleared() = wifi.terminar()
+    override fun onCleared() {
+        inicio.cerrar()
+        wifi.terminar()
+    }
 }

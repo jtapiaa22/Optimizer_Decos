@@ -2,17 +2,22 @@
 package com.tadevstudio.optimizerdecos.inicio
 
 import com.tadevstudio.optimizerdecos.adb.AdbConnector
+import com.tadevstudio.optimizerdecos.adb.AdbSession
 import com.tadevstudio.optimizerdecos.adb.ConexionError
 import com.tadevstudio.optimizerdecos.core.descubrimiento.DecoEncontrado
 import com.tadevstudio.optimizerdecos.core.descubrimiento.Descubridor
 import com.tadevstudio.optimizerdecos.core.descubrimiento.RespuestaAdb
 import com.tadevstudio.optimizerdecos.core.descubrimiento.Subred
+import com.tadevstudio.optimizerdecos.core.diagnostico.Diagnostico
+import com.tadevstudio.optimizerdecos.core.shell.ShellException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -23,9 +28,18 @@ data class EstadoBusqueda(
     val aviso: String? = null,
 )
 
+/** El deco con la sesión abierta. */
+data class DecoConectado(
+    val host: String,
+    val puerto: Int,
+    val modelo: String,
+    val fabricante: String,
+)
+
 data class EstadoConexion(
     val ocupado: Boolean = false,
     val texto: String = "",
+    val conectado: DecoConectado? = null,
 )
 
 /** ADB con TLS (depuración inalámbrica de Android 11+) necesita emparejar, y eso es Could: se muestra pero no se toca. */
@@ -50,12 +64,17 @@ class Inicio(
     private val descubridor: Descubridor,
     private val connector: AdbConnector,
     private val scope: CoroutineScope,
+    val recientes: Recientes,
+    /** HU-01 CA3: cuánto se espera a que el técnico acepte la autorización en la tele. */
+    private val esperaAutorizacionMs: Long = 30_000,
+    private val pausaEntreIntentosMs: Long = 1_000,
 ) {
     private val busqueda = MutableStateFlow(EstadoBusqueda())
     val estadoBusqueda: StateFlow<EstadoBusqueda> = busqueda.asStateFlow()
     private val conexion = MutableStateFlow(EstadoConexion())
     val estadoConexion: StateFlow<EstadoConexion> = conexion.asStateFlow()
     private var trabajoBusqueda: Job? = null
+    private var sesion: AdbSession? = null
 
     fun buscar(subred: Subred?): Job? {
         if (busqueda.value.buscando) return null
@@ -88,52 +107,103 @@ class Inicio(
         trabajoBusqueda?.cancel()
         trabajoBusqueda = null
         busqueda.value = EstadoBusqueda()
+        if (sesion != null) {
+            cerrarSesion()
+            conexion.value = EstadoConexion(texto = "Se perdió el Wi‑Fi: el deco quedó desconectado.")
+        }
     }
 
     /** HU-20 CA4: tocar un deco encontrado conecta con su IP y puerto. Con ADB por TLS no: todavía no se puede. */
     fun tocar(deco: DecoEncontrado): Job? = if (sePuedeTocar(deco)) conectar(deco.ip, deco.puerto) else null
+
+    /** HU-01 CA4: tocar un reciente reconecta. */
+    fun tocar(reciente: Reciente): Job? = conectar(reciente.ip, reciente.puerto)
 
     fun conectar(
         host: String,
         puerto: Int,
     ): Job? {
         if (conexion.value.ocupado) return null
-        conexion.value = EstadoConexion(ocupado = true, texto = "Conectando a $host:$puerto… (si la tele pide autorización, aceptala)")
+        cerrarSesion()
+        conexion.value = EstadoConexion(ocupado = true, texto = "Conectando a $host:$puerto…")
         return scope.launch {
-            val inicio = System.currentTimeMillis()
-            val texto =
-                connector.connect(host, puerto).fold(
-                    onSuccess = { s ->
-                        s.use {
-                            val props =
-                                PROPIEDADES.map { p -> "$p = ${it.exec("getprop $p").stdout.trim()}" }.joinToString("\n")
-                            "Conectado a $host:$puerto en ${System.currentTimeMillis() - inicio} ms\n\n$props"
-                        }
-                    },
-                    onFailure = { e ->
-                        when (e) {
-                            ConexionError.PuertoCerrado -> "Puerto cerrado: activá la depuración ADB o probá otro puerto (5555 / 3222)"
-                            ConexionError.Timeout -> "Sin respuesta del deco"
-                            ConexionError.NoAutorizado -> "Aceptá la autorización en la tele y volvé a intentar"
-                            else -> "Error: ${e.message}"
-                        }
-                    },
+            // El saludo de HU-20 dice si el deco va a pedir autorización (ro.adb.secure=1) antes de que dadb quede esperando.
+            val saludo = descubridor.buscar(Subred("$host/32", listOf(host)), listOf(puerto)).firstOrNull()
+            var limite = if (saludo?.respuesta == RespuestaAdb.AUTH) avisarAutorizacion(host, puerto) else null
+            var resultado: Result<AdbSession>
+            while (true) {
+                resultado = connector.connect(host, puerto)
+                if (resultado.exceptionOrNull() != ConexionError.NoAutorizado) break
+                val hasta = limite ?: avisarAutorizacion(host, puerto).also { limite = it }
+                if (System.currentTimeMillis() >= hasta) break
+                delay(pausaEntreIntentosMs)
+            }
+            conexion.value =
+                resultado.fold(
+                    onSuccess = { abrir(it, host, puerto) },
+                    onFailure = { EstadoConexion(texto = mensajeDeError(it, host, puerto)) },
                 )
-            conexion.value = EstadoConexion(ocupado = false, texto = texto)
         }
+    }
+
+    private fun avisarAutorizacion(
+        host: String,
+        puerto: Int,
+    ): Long {
+        conexion.value = EstadoConexion(ocupado = true, texto = "$host:$puerto · $AUTORIZAR")
+        return System.currentTimeMillis() + esperaAutorizacionMs
+    }
+
+    private suspend fun abrir(
+        s: AdbSession,
+        host: String,
+        puerto: Int,
+    ): EstadoConexion =
+        try {
+            val id = Diagnostico.leerIdentidad(s)
+            sesion = s
+            recientes.agregar(Reciente(host, puerto, id.modelo))
+            val deco = DecoConectado(host, puerto, id.modelo, id.fabricante)
+            EstadoConexion(texto = textoConectado(deco), conectado = deco)
+        } catch (e: ShellException) {
+            s.close()
+            EstadoConexion(texto = "Se cortó la conexión con $host:$puerto apenas conectó. Volvé a intentar.")
+        }
+
+    fun desconectar() {
+        cerrarSesion()
+        conexion.value = EstadoConexion(texto = "Desconectado.")
+    }
+
+    /** Lo llama el ViewModel al cerrarse la app. */
+    fun cerrar() = cerrarSesion()
+
+    private fun cerrarSesion() {
+        sesion?.close()
+        sesion = null
     }
 
     companion object {
         const val SIN_WIFI = "Conectate a un Wi‑Fi para buscar decos: sin Wi‑Fi no hay red local donde buscar."
         const val NINGUNO = "No se encontraron decos. Revisá que tengan la depuración ADB activada o ingresá IP y puerto a mano."
-        private val PROPIEDADES =
-            listOf(
-                "ro.product.model",
-                "ro.product.manufacturer",
-                "ro.build.version.sdk",
-                "ro.build.version.release",
-                "ro.build.fingerprint",
-                "ro.adb.secure",
-            )
+        const val AUTORIZAR =
+            "Aceptá la autorización en la tele (\"¿Permitir depuración?\", marcá \"Permitir siempre\"). Esperando hasta 30 s…"
+        const val PUERTO_CERRADO = "Puerto cerrado: activá la depuración ADB o probá otro puerto (5555 / 3222)"
+
+        fun textoConectado(d: DecoConectado): String =
+            "Conectado · ${d.modelo}${if (d.fabricante.isNotEmpty()) " (${d.fabricante})" else ""} · ${d.host}:${d.puerto}"
+
+        fun mensajeDeError(
+            e: Throwable,
+            host: String,
+            puerto: Int,
+        ): String =
+            when (e) {
+                ConexionError.PuertoCerrado -> PUERTO_CERRADO
+                ConexionError.Timeout ->
+                    "Sin respuesta en $host:$puerto: revisá la IP, que la depuración ADB esté activa o probá otro puerto (5555 / 3222)"
+                ConexionError.NoAutorizado -> "No se aceptó la autorización en la tele. Volvé a conectar y aceptala."
+                else -> "No se pudo conectar a $host:$puerto: ${e.message}"
+            }
     }
 }
