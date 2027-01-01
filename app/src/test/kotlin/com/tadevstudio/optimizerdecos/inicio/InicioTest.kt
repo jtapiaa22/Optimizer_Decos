@@ -1,0 +1,81 @@
+// Copyright (c) 2027 TADevStudio. Todos los derechos reservados.
+package com.tadevstudio.optimizerdecos.inicio
+
+import com.tadevstudio.optimizerdecos.adb.AdbConnector
+import com.tadevstudio.optimizerdecos.adb.AdbSession
+import com.tadevstudio.optimizerdecos.adb.ConexionError
+import com.tadevstudio.optimizerdecos.core.descubrimiento.DecoEncontrado
+import com.tadevstudio.optimizerdecos.core.descubrimiento.Descubridor
+import com.tadevstudio.optimizerdecos.core.descubrimiento.RespuestaAdb
+import com.tadevstudio.optimizerdecos.core.descubrimiento.Subred
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class InicioTest {
+    private val tb009ka = DecoEncontrado("192.168.4.222", 3222, RespuestaAdb.CNXN, "TB009KA", verificado = true)
+
+    private class DescubridorFijo(
+        val decos: List<DecoEncontrado>,
+    ) : Descubridor {
+        override fun buscar(
+            subred: Subred,
+            puertos: List<Int>,
+        ): Flow<DecoEncontrado> = flowOf(*decos.toTypedArray())
+    }
+
+    private class ConnectorQueAnota : AdbConnector {
+        val llamadas = mutableListOf<Pair<String, Int>>()
+
+        override suspend fun connect(
+            host: String,
+            port: Int,
+            timeoutMs: Long,
+        ): Result<AdbSession> {
+            llamadas += host to port
+            return Result.failure(ConexionError.PuertoCerrado)
+        }
+    }
+
+    @Test
+    fun `HU-20 CA1 CA2 CA3 como se ve cada deco encontrado`() {
+        assertEquals("TB009KA · 192.168.4.222:3222 · listo", etiqueta(tb009ka))
+        assertEquals(
+            "192.168.4.30:5555 · pide autorización (aceptá en la tele al conectar)",
+            etiqueta(DecoEncontrado("192.168.4.30", 5555, RespuestaAdb.AUTH, null, verificado = true)),
+        )
+        assertEquals("192.168.4.31:5555 · sin verificar", etiqueta(DecoEncontrado("192.168.4.31", 5555, null, null, verificado = false)))
+    }
+
+    @Test
+    fun `HU-20 la busqueda junta los decos y avisa si no hay red o no encontro nada`() =
+        runBlocking {
+            val red = Subred("192.168.4.0/24", listOf("192.168.4.222"))
+            val conDecos = Inicio(DescubridorFijo(listOf(tb009ka)), ConnectorQueAnota(), this)
+            conDecos.buscar(red)!!.join()
+            assertEquals(listOf(tb009ka), conDecos.estadoBusqueda.value.decos)
+            assertEquals(false, conDecos.estadoBusqueda.value.buscando)
+
+            val vacio = Inicio(DescubridorFijo(emptyList()), ConnectorQueAnota(), this)
+            vacio.buscar(red)!!.join()
+            assertEquals(Inicio.NINGUNO, vacio.estadoBusqueda.value.aviso)
+            vacio.buscar(null)
+            assertEquals(Inicio.SIN_WIFI, vacio.estadoBusqueda.value.aviso)
+        }
+
+    @Test
+    fun `HU-20 CA4 tocar un deco encontrado conecta con su IP y puerto`() =
+        runBlocking {
+            val connector = ConnectorQueAnota()
+            val inicio = Inicio(DescubridorFijo(listOf(tb009ka)), connector, this)
+            inicio.tocar(tb009ka)!!.join()
+            assertEquals(listOf("192.168.4.222" to 3222), connector.llamadas)
+            assertTrue(
+                inicio.estadoConexion.value.texto
+                    .startsWith("Puerto cerrado"),
+            )
+        }
+}

@@ -186,4 +186,5 @@ interface Descubridor {                              // `:adb` lo implementa con
 }
 ```
 - La IP y el prefijo del celular salen de `ConnectivityManager.getLinkProperties()` en `:app`.
-- Orden: primero el 5555 en todos los hosts, después el resto de los puertos. Timeout de conexión 600 ms, saludo 2 s, hasta 128 sockets a la vez.
+- Orden: primero el 5555 en todos los hosts, después el resto de los puertos, **siempre en todos los hosts** (hay decos que no
+  contestan en los puertos cerrados). Timeout de conexión 600 ms, saludo 2 s, hasta 256 sockets a la vez (D-16).

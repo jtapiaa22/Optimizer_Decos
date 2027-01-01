@@ -89,5 +89,13 @@ puede no volver a encender.
   (HU-04 CA5-6). Por qué: los agentes viven en `/system` con nombres nuevos y hay que poder atacarlos, pero sin que un técnico
   apague por error un servicio del sistema que el catálogo todavía no conoce.
 
+**D-16 · Búsqueda de decos: todos los puertos en todos los equipos, 256 sockets** (2027-01-01, HU-20)
+Por qué: la primera versión probaba el resto de los puertos solo en los equipos que contestaban el 5555 (aunque fuera
+rechazando), para no esperar 14 timeouts por cada IP vacía. Contra la red real no encontró la TB009KA: el deco **descarta en
+silencio** los puertos cerrados (5555 y 80 dan timeout) y solo contesta en el 3222, así que "no contestó" no quiere decir "no hay
+nadie". Probando todo en todos, con 128 sockets un /24 tardó 18,4 s (RNF-18 pide ≤ 15 s); con 256, como ScrcspyJGX, 9,1 s
+(PC en la misma red, 2027-01-01). Descartado: hacer ping (`isReachable` no es confiable sin root en Android) o leer la tabla ARP
+(Android 10+ la bloquea a las apps).
+
 ## Retrospectivas
 (Se agregan al cerrar cada sprint: ¿qué salió bien?, ¿qué falló?, ¿qué regla nueva va a AGENTS.md?)
