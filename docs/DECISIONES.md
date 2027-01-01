@@ -109,15 +109,18 @@ se cancela la búsqueda. Descartado: pasar una `SocketFactory` a cada socket: `D
 Claude (HU-09/HU-10) y las descargas de GitHub (HU-12 launcher, HU-13 Descargol, HU-14 catálogo). Antes de esas HU hace falta sacar
 el manejo de la red de la pantalla (issue #38, T-07) y atar solo los sockets del deco.
 
-**D-18 · Repaso final del 5555 y el 3222 (ARP frío)** (2027-01-01, revisión de HU-20)
-Por qué: en el S9, con el Wi‑Fi recién conectado, la búsqueda no encontraba la TB009KA (3 de 3 intentos) aunque desde la consola
-del celular el 3222 contestaba a los 6 s y conectar a mano andaba. Al terminar, la tabla de vecinos tenía 168 IPs en FAILED, 42 en
-INCOMPLETE y el deco ya alcanzable. Con la tabla ARP vacía, cada puerto manda una ráfaga de ~250 pedidos ARP por las IPs vacías y en
-la ráfaga se pierde el del deco; con la tabla caliente andaba, por eso no salió en las primeras pruebas. Al final de la vuelta el
-deco ya está resuelto, así que se repasan los puertos donde aparecieron decos (5555 y 3222, ~1,2 s) y cada IP:puerto se informa una
-vez. Probado y descartado: una pausa de 1,5 s después del 5555 (siguió fallando 3 de 3). Descartado también: subir el timeout de
-conexión (un /24 pasaría los 20 s) y leer la tabla ARP (Android 10+ no la deja leer a las apps). Límite conocido: un deco en otro
-puerto con el ARP frío puede no aparecer en la primera búsqueda; la segunda, con la tabla caliente, lo encuentra.
+**D-18 · ARP frío: calentar la tabla sin ráfaga y repasar el 5555 y el 3222** (2027-01-01, revisión de HU-20)
+Por qué: en el S9, con el Wi‑Fi recién conectado, la búsqueda no encontraba la TB009KA aunque desde la consola del celular el 3222
+contestaba y conectar a mano andaba. Al terminar, la tabla de vecinos tenía 168 IPs en FAILED, 42 en INCOMPLETE y el deco ya
+alcanzable. Con la tabla ARP vacía, cada puerto manda una ráfaga de ~250 pedidos ARP y en la ráfaga se pierde el del deco; con la
+tabla caliente andaba, por eso no salió en las primeras pruebas. Lo que se probó:
+1. Pausa de 1,5 s después del 5555: siguió fallando 3 de 3.
+2. Repaso final del 5555 y el 3222: 3 de 3 con la app recién abierta, pero falló 1 de 1 buscando apenas volvía el Wi‑Fi.
+3. **Calentar el ARP** (lo que quedó, junto con el repaso): un datagrama UDP al puerto 9 de cada IP, de a uno cada 4 ms, y 500 ms
+   de espera. El deco contesta el ARP aunque no escuche en ese puerto y queda en la tabla; después las ráfagas de las IPs vacías
+   no lo afectan. Buscando apenas vuelve el Wi‑Fi: 4 de 4, ~11,4 s (no sube el total: con la tabla cargada, las IPs vacías fallan
+   enseguida en vez de esperar 600 ms).
+Descartado: subir el timeout de conexión (un /24 pasaría los 20 s) y leer la tabla ARP (Android 10+ no la deja leer a las apps).
 
 ## Retrospectivas
 (Se agregan al cerrar cada sprint: ¿qué salió bien?, ¿qué falló?, ¿qué regla nueva va a AGENTS.md?)

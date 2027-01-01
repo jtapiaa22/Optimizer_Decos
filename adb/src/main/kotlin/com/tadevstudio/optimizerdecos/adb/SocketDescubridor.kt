@@ -10,11 +10,16 @@ import com.tadevstudio.optimizerdecos.core.descubrimiento.Subred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.SocketTimeoutException
@@ -34,6 +39,9 @@ class SocketDescubridor(
     /** El 5555 abierto y callado se informa "sin verificar" (HU-20 CA3). */
     private val puertoSinVerificar: Int = 5555,
     private val puertosRepaso: List<Int> = PUERTOS_ADB_REPASO,
+    /** Calentar el ARP (D-18): un UDP a cada IP, espaciados, y una espera para las respuestas. 0 = no calentar (tests). */
+    private val espacioArpMs: Long = 4,
+    private val esperaArpMs: Long = 500,
 ) : Descubridor {
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun buscar(
@@ -57,6 +65,7 @@ class SocketDescubridor(
                 val nuevo = if (d.verificado) verificados.add(clave) else clave !in verificados && sinVerificar.add(clave)
                 if (nuevo) send(d)
             }
+            if (espacioArpMs > 0) withContext(io) { calentarArp(subred.hosts) }
             for (vuelta in listOf(puertos, puertosRepaso.filter { it in puertos })) {
                 coroutineScope {
                     for (puerto in vuelta) {
@@ -65,6 +74,30 @@ class SocketDescubridor(
                 }
             }
         }
+
+    /**
+     * D-18: con la tabla ARP vacía, la primera vuelta manda ~250 pedidos ARP a la vez y se pierde el del deco. Un datagrama a cada
+     * IP, de a uno cada [espacioArpMs], hace que el celular pregunte por ARP sin ráfaga; el deco contesta aunque no escuche en
+     * ese puerto, y después se le habla directo. Puerto 9 (discard): si hay alguien, lo descarta.
+     */
+    private suspend fun calentarArp(hosts: List<String>) {
+        try {
+            DatagramSocket().use { s ->
+                val vacio = ByteArray(1)
+                for (ip in hosts) {
+                    try {
+                        s.send(DatagramPacket(vacio, vacio.size, InetAddress.getByName(ip), 9))
+                    } catch (e: IOException) {
+                        // sin ruta a esa IP: la búsqueda igual la prueba
+                    }
+                    delay(espacioArpMs)
+                }
+            }
+        } catch (e: IOException) {
+            return // sin red: la búsqueda va a fallar sola
+        }
+        delay(esperaArpMs)
+    }
 
     /** Null si el puerto no está abierto (rechazado, timeout o sin ruta) o si lo que contesta no es un deco. */
     private fun sondear(

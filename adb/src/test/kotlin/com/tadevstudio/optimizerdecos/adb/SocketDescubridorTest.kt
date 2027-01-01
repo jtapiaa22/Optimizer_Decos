@@ -149,6 +149,7 @@ class SocketDescubridorTest {
                 timeoutSaludoMs = 500,
                 puertoSinVerificar = sinVerificar,
                 puertosRepaso = repaso,
+                espacioArpMs = 0,
             ).buscar(local, puertos.toList()).toList()
         }
 
@@ -200,7 +201,7 @@ class SocketDescubridorTest {
     fun `HU-20 el saludo no espera mas que su limite aunque lleguen bytes de a poco`() {
         val goteo = servidorGoteo()
         val inicio = System.nanoTime()
-        val r = runBlocking { SocketDescubridor(timeoutSaludoMs = 1_000).buscar(local, listOf(goteo)).toList() }
+        val r = runBlocking { SocketDescubridor(timeoutSaludoMs = 1_000, espacioArpMs = 0).buscar(local, listOf(goteo)).toList() }
         val ms = (System.nanoTime() - inicio) / 1_000_000
         assertTrue(r.isEmpty())
         // El código anterior esperaba 1 s por lectura: ~1,9 s. Con el límite total: ~1 s.

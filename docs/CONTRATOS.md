@@ -189,4 +189,5 @@ interface Descubridor {                              // `:adb` lo implementa con
 - La IP y el prefijo salen de la red **Wi‑Fi** del celular (`ConnectivityManager`, en `:app`); sin Wi‑Fi no se busca. Mientras
   hay Wi‑Fi, `:app` ata el proceso a esa red (`bindProcessToNetwork`), así los sockets no salen por los datos móviles (D-17).
 - Orden: primero el 5555 en todos los hosts, después el resto de los puertos, **siempre en todos los hosts** (hay decos que no
-  contestan en los puertos cerrados; D-16); al final, un repaso del 5555 y el 3222 (ARP frío; D-18). Timeout de conexión 600 ms, saludo 2 s, hasta 256 sockets a la vez (D-16).
+  contestan en los puertos cerrados; D-16). Antes, un datagrama UDP a cada IP cada 4 ms para calentar el ARP sin ráfaga; al final,
+  un repaso del 5555 y el 3222 (ARP frío; D-18). Timeout de conexión 600 ms, saludo 2 s, hasta 256 sockets a la vez (D-16).
