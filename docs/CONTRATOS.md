@@ -170,6 +170,7 @@ object InstaladorLauncher {
 ## §10 Descubrimiento en la red (`:core`, `core/descubrimiento`; sockets en `:adb`)
 ```kotlin
 val PUERTOS_ADB_HABITUALES = listOf(5555, 3222, 5556, 5557, 5558, 5559, 5560, 5565, 5585, 4444, 4567, 9999, 8888, 7000, 6666)
+val PUERTOS_ADB_REPASO = listOf(5555, 3222)            // se vuelven a probar al final (ARP frío, D-18)
 enum class RespuestaAdb { CNXN, AUTH, STLS }
 object SaludoAdb {                                   // puro
     fun paqueteCnxn(): ByteArray                     // "host::\0", versión 0x01000001, maxdata 256 KB, magic = cmd xor 0xFFFFFFFF
@@ -185,6 +186,8 @@ interface Descubridor {                              // `:adb` lo implementa con
     fun buscar(subred: Subred, puertos: List<Int> = PUERTOS_ADB_HABITUALES): kotlinx.coroutines.flow.Flow<DecoEncontrado>
 }
 ```
-- La IP y el prefijo del celular salen de `ConnectivityManager.getLinkProperties()` en `:app`.
+- La IP y el prefijo salen de la red **Wi‑Fi** del celular (`ConnectivityManager`, en `:app`); sin Wi‑Fi no se busca. Mientras
+  hay Wi‑Fi, `:app` ata el proceso a esa red (`bindProcessToNetwork`), así los sockets no salen por los datos móviles (D-17).
 - Orden: primero el 5555 en todos los hosts, después el resto de los puertos, **siempre en todos los hosts** (hay decos que no
-  contestan en los puertos cerrados). Timeout de conexión 600 ms, saludo 2 s, hasta 256 sockets a la vez (D-16).
+  contestan en los puertos cerrados; D-16). Antes, un datagrama UDP a cada IP cada 4 ms para calentar el ARP sin ráfaga; al final,
+  un repaso del 5555 y el 3222 (ARP frío; D-18). Timeout de conexión 600 ms, saludo 2 s, hasta 256 sockets a la vez (D-16).

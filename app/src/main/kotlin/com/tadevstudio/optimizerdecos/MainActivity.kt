@@ -36,8 +36,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.tadevstudio.optimizerdecos.inicio.Inicio
 import com.tadevstudio.optimizerdecos.inicio.InicioViewModel
 import com.tadevstudio.optimizerdecos.inicio.etiqueta
+import com.tadevstudio.optimizerdecos.inicio.sePuedeTocar
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -55,6 +57,7 @@ class MainActivity : ComponentActivity() {
 private fun PantallaInicio(vm: InicioViewModel = viewModel()) {
     val busqueda by vm.inicio.estadoBusqueda.collectAsStateWithLifecycle()
     val conexion by vm.inicio.estadoConexion.collectAsStateWithLifecycle()
+    val wifi by vm.wifi.subred.collectAsStateWithLifecycle()
     var host by rememberSaveable { mutableStateOf("") }
     var puerto by rememberSaveable { mutableStateOf("5555") }
 
@@ -65,11 +68,16 @@ private fun PantallaInicio(vm: InicioViewModel = viewModel()) {
         Text("Optimizer Decos", style = MaterialTheme.typography.titleLarge)
 
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(enabled = !busqueda.buscando, onClick = vm::buscar) { Text("Buscar decos") }
+            // HU-20 CA6: sin Wi‑Fi no se busca.
+            Button(enabled = wifi != null && !busqueda.buscando, onClick = vm::buscar) { Text("Buscar decos") }
             if (busqueda.buscando) CircularProgressIndicator(Modifier.size(24.dp))
             busqueda.red?.let { Text("Red $it", style = MaterialTheme.typography.labelMedium) }
         }
-        busqueda.aviso?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        if (wifi == null) {
+            Text(Inicio.SIN_WIFI, color = MaterialTheme.colorScheme.error)
+        } else {
+            busqueda.aviso?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        }
         for (d in busqueda.decos) {
             ElevatedCard(
                 onClick = {
@@ -77,7 +85,7 @@ private fun PantallaInicio(vm: InicioViewModel = viewModel()) {
                     puerto = d.puerto.toString()
                     vm.inicio.tocar(d)
                 },
-                enabled = !conexion.ocupado,
+                enabled = wifi != null && !conexion.ocupado && sePuedeTocar(d),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(etiqueta(d), Modifier.padding(16.dp)) }
         }
@@ -102,7 +110,7 @@ private fun PantallaInicio(vm: InicioViewModel = viewModel()) {
             )
         }
         OutlinedButton(
-            enabled = !conexion.ocupado && host.isNotEmpty() && puerto.isNotEmpty(),
+            enabled = wifi != null && !conexion.ocupado && host.isNotEmpty() && puerto.isNotEmpty(),
             onClick = { vm.inicio.conectar(host, puerto.toInt()) },
         ) { Text("Conectar") }
         if (conexion.texto.isNotEmpty()) Text(conexion.texto, fontFamily = FontFamily.Monospace)

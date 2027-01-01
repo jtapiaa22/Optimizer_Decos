@@ -6,14 +6,29 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.tadevstudio.optimizerdecos.adb.DadbConnector
 import com.tadevstudio.optimizerdecos.adb.SocketDescubridor
+import kotlinx.coroutines.launch
 import java.io.File
 
 class InicioViewModel(
     app: Application,
 ) : AndroidViewModel(app) {
+    val wifi = RedWifi(app).also { it.empezar() }
     val inicio = Inicio(SocketDescubridor(), DadbConnector(File(app.filesDir, "adb")), viewModelScope)
 
-    fun buscar() {
-        inicio.buscar(subredDelCelular(getApplication()))
+    init {
+        // HU-20 CA6: al perder el Wi‑Fi o pasar a otro (onAvailable del nuevo llega antes que onLost del viejo).
+        viewModelScope.launch {
+            var anterior: String? = null
+            wifi.subred.collect { nueva ->
+                if (nueva?.cidr != anterior) inicio.cambioDeRed()
+                anterior = nueva?.cidr
+            }
+        }
     }
+
+    fun buscar() {
+        inicio.buscar(wifi.subred.value)
+    }
+
+    override fun onCleared() = wifi.terminar()
 }

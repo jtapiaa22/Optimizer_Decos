@@ -7,6 +7,7 @@ import com.tadevstudio.optimizerdecos.core.descubrimiento.DecoEncontrado
 import com.tadevstudio.optimizerdecos.core.descubrimiento.Descubridor
 import com.tadevstudio.optimizerdecos.core.descubrimiento.RespuestaAdb
 import com.tadevstudio.optimizerdecos.core.descubrimiento.Subred
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +27,9 @@ data class EstadoConexion(
     val ocupado: Boolean = false,
     val texto: String = "",
 )
+
+/** ADB con TLS (depuración inalámbrica de Android 11+) necesita emparejar, y eso es Could: se muestra pero no se toca. */
+fun sePuedeTocar(d: DecoEncontrado): Boolean = d.respuesta != RespuestaAdb.STLS
 
 /** Cómo se ve cada deco encontrado en la lista (HU-20 CA1-CA3). */
 fun etiqueta(d: DecoEncontrado): String {
@@ -51,6 +55,7 @@ class Inicio(
     val estadoBusqueda: StateFlow<EstadoBusqueda> = busqueda.asStateFlow()
     private val conexion = MutableStateFlow(EstadoConexion())
     val estadoConexion: StateFlow<EstadoConexion> = conexion.asStateFlow()
+    private var trabajoBusqueda: Job? = null
 
     fun buscar(subred: Subred?): Job? {
         if (busqueda.value.buscando) return null
@@ -59,19 +64,34 @@ class Inicio(
             return null
         }
         busqueda.value = EstadoBusqueda(buscando = true, red = subred.cidr)
-        return scope.launch {
-            try {
-                descubridor.buscar(subred).collect { d -> busqueda.update { it.copy(decos = it.decos + d) } }
-            } finally {
-                busqueda.update {
-                    it.copy(buscando = false, aviso = if (it.decos.isEmpty()) NINGUNO else null)
+        return scope
+            .launch {
+                try {
+                    descubridor.buscar(subred).collect { d ->
+                        // Un IP:puerto que vuelve a llegar (p. ej. verificado en el repaso) reemplaza al anterior.
+                        busqueda.update { e -> e.copy(decos = e.decos.filterNot { it.ip == d.ip && it.puerto == d.puerto } + d) }
+                    }
+                    busqueda.update { it.copy(buscando = false, aviso = if (it.decos.isEmpty()) NINGUNO else null) }
+                } catch (e: CancellationException) {
+                    throw e // la canceló cambioDeRed(), que ya dejó el estado limpio
+                } catch (e: Exception) {
+                    busqueda.update { it.copy(buscando = false, aviso = "La búsqueda se cortó: ${e.message}") }
                 }
-            }
-        }
+            }.also { trabajoBusqueda = it }
     }
 
-    /** HU-20 CA4: tocar un deco encontrado conecta con su IP y puerto. */
-    fun tocar(deco: DecoEncontrado): Job? = conectar(deco.ip, deco.puerto)
+    /**
+     * HU-20 CA6: se perdió el Wi‑Fi o se pasó a otro. Se corta la búsqueda en curso (lo que falta no debe salir por otra red) y
+     * se borran los decos encontrados, que eran de la red anterior.
+     */
+    fun cambioDeRed() {
+        trabajoBusqueda?.cancel()
+        trabajoBusqueda = null
+        busqueda.value = EstadoBusqueda()
+    }
+
+    /** HU-20 CA4: tocar un deco encontrado conecta con su IP y puerto. Con ADB por TLS no: todavía no se puede. */
+    fun tocar(deco: DecoEncontrado): Job? = if (sePuedeTocar(deco)) conectar(deco.ip, deco.puerto) else null
 
     fun conectar(
         host: String,
@@ -104,7 +124,7 @@ class Inicio(
     }
 
     companion object {
-        const val SIN_WIFI = "Conectá el celular al Wi‑Fi de la misma red que el deco y volvé a buscar."
+        const val SIN_WIFI = "Conectate a un Wi‑Fi para buscar decos: sin Wi‑Fi no hay red local donde buscar."
         const val NINGUNO = "No se encontraron decos. Revisá que tengan la depuración ADB activada o ingresá IP y puerto a mano."
         private val PROPIEDADES =
             listOf(

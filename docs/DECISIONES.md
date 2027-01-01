@@ -97,5 +97,37 @@ nadie". Probando todo en todos, con 128 sockets un /24 tardó 18,4 s (RNF-18 pid
 (PC en la misma red, 2027-01-01). Descartado: hacer ping (`isReachable` no es confiable sin root en Android) o leer la tabla ARP
 (Android 10+ la bloquea a las apps).
 
+**D-17 · Solo Wi‑Fi: sin Wi‑Fi no se busca ni se conecta, y todo sale por el Wi‑Fi** (2027-01-01, revisión de HU-20)
+Por qué: sin Wi‑Fi el celular no está en la red del deco, así que no hay dónde buscar (pedido del autor: "que no pueda buscar si
+no está conectado a un Wi‑Fi"); conectar a mano tampoco tiene sentido, así que "Conectar" también se deshabilita. Y la revisión en
+frío encontró que, con un Wi‑Fi sin internet, Android deja los datos móviles como red activa y un `Socket()` sin atar sale por ahí.
+La app escucha solo redes Wi‑Fi (`NetworkCallback`) y ata el proceso entero a la red Wi‑Fi (`bindProcessToNetwork`): cubre la
+búsqueda y dadb sin cambiar contratos. **Al perder el Wi‑Fi el proceso sigue atado a esa red caída**, así los sockets fallan en
+vez de salir por los datos (segunda revisión: con `bindProcessToNetwork(null)` una búsqueda a mitad seguía por los datos); además
+se cancela la búsqueda. Descartado: pasar una `SocketFactory` a cada socket: `Dadb.create` no la acepta y abre sus propios `Socket`
+(revisado en el jar de dadb 2.0.0). **Pendiente:** con el proceso atado, lo que necesita internet falla si el Wi‑Fi no tiene:
+Claude (HU-09/HU-10) y las descargas de GitHub (HU-12 launcher, HU-13 Descargol, HU-14 catálogo). Antes de esas HU hace falta sacar
+el manejo de la red de la pantalla (issue #38, T-07) y atar solo los sockets del deco.
+
+**D-18 · ARP frío: calentar la tabla sin ráfaga y repasar el 5555 y el 3222** (2027-01-01, revisión de HU-20)
+Por qué: en el S9, con el Wi‑Fi recién conectado, la búsqueda no encontraba la TB009KA aunque desde la consola del celular el 3222
+contestaba y conectar a mano andaba. Al terminar, la tabla de vecinos tenía 168 IPs en FAILED, 42 en INCOMPLETE y el deco ya
+alcanzable. Con la tabla ARP vacía, cada puerto manda una ráfaga de ~250 pedidos ARP y en la ráfaga se pierde el del deco; con la
+tabla caliente andaba, por eso no salió en las primeras pruebas. Lo que se probó:
+1. Pausa de 1,5 s después del 5555: siguió fallando 3 de 3.
+2. Repaso final del 5555 y el 3222: 3 de 3 con la app recién abierta, pero falló 1 de 1 buscando apenas volvía el Wi‑Fi.
+3. **Calentar el ARP** (lo que quedó, junto con el repaso): un datagrama UDP al puerto 9 de cada IP, de a uno cada 4 ms, y 500 ms
+   de espera. El deco contesta el ARP aunque no escuche en ese puerto y queda en la tabla; después las ráfagas de las IPs vacías
+   no lo afectan. Buscando apenas vuelve el Wi‑Fi: 4 de 4, ~11,4 s (no sube el total: con la tabla cargada, las IPs vacías fallan
+   enseguida en vez de esperar 600 ms).
+Descartado: subir el timeout de conexión (un /24 pasaría los 20 s) y leer la tabla ARP (Android 10+ no la deja leer a las apps).
+
 ## Retrospectivas
 (Se agregan al cerrar cada sprint: ¿qué salió bien?, ¿qué falló?, ¿qué regla nueva va a AGENTS.md?)
+
+**Sprint 1 · notas para la retrospectiva (al cerrar el sprint)**
+- Se mergeó el #32 sin la revisión en frío porque el autor pidió ir rápido. La revisión llegó después y encontró un bug grave
+  (búsqueda por datos móviles). Regla: no se mergea sin revisión en frío salvo que el autor diga explícitamente que se saltee.
+- En ramas de HU y de fix entraron un cambio de contrato (§10, #32) y un CA nuevo (HU-20 CA6, #33). Regla nueva en AGENTS.md:
+  un CA nuevo o un cambio de contrato va con su issue; si se hace en la misma rama, el PR lo dice y cierra ese issue.
+- El ARP frío solo apareció al probar con el Wi‑Fi recién reconectado: las pruebas de red se hacen también con la tabla ARP vacía.
