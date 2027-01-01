@@ -17,11 +17,25 @@ android {
         versionName = "0.1.0"
     }
 
+    // T-05 (D-19): firma de TADevStudio. El keystore y su contraseña viven fuera del repo, en variables de entorno.
+    val keystore = System.getenv("OPTIMIZER_DECOS_KEYSTORE")?.let(::file)?.takeIf { it.isFile }
+    val claveKeystore = System.getenv("OPTIMIZER_DECOS_KEYSTORE_PASS")
+    signingConfigs {
+        if (keystore != null && !claveKeystore.isNullOrEmpty()) {
+            create("release") {
+                storeFile = keystore
+                storePassword = claveKeystore
+                keyAlias = "tadevstudio"
+                keyPassword = claveKeystore
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Firma propia de TADevStudio: se configura en T-05 (keystore fuera del repo).
-            signingConfig = signingConfigs.getByName("debug")
+            // Sin el keystore el release sale sin firmar (nunca con la clave de debug).
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
