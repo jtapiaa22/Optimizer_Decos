@@ -45,7 +45,11 @@ data class FichaDeco(
     val adbSeguro: Boolean,              // ro.adb.secure == "1"
     val launchersHome: List<String>,     // componentes que responden a HOME
 )
-object Diagnostico { suspend fun leerFicha(shell: DeviceShell): FichaDeco }
+data class IdentidadDeco(val modelo: String, val fabricante: String)   // HU-01 CA1: lo mínimo para nombrar al deco
+object Diagnostico {
+    suspend fun leerIdentidad(shell: DeviceShell): IdentidadDeco   // getprop ro.product.model / manufacturer; sin modelo, "Deco"
+    suspend fun leerFicha(shell: DeviceShell): FichaDeco
+}
 // funciones puras testeables:
 fun ramRealMbDesdeZoneinfo(zoneinfo: String): Int   // suma de "present" × 4 KB
 fun versionPorSdk(sdk: Int): String                  // 25 -> "7.1"

@@ -1,17 +1,17 @@
 // Copyright (c) 2027 TADevStudio. Todos los derechos reservados.
 package com.tadevstudio.optimizerdecos.inicio
 
-import com.tadevstudio.optimizerdecos.adb.AdbConnector
-import com.tadevstudio.optimizerdecos.adb.AdbSession
 import com.tadevstudio.optimizerdecos.adb.ConexionError
 import com.tadevstudio.optimizerdecos.core.descubrimiento.DecoEncontrado
 import com.tadevstudio.optimizerdecos.core.descubrimiento.Descubridor
 import com.tadevstudio.optimizerdecos.core.descubrimiento.RespuestaAdb
 import com.tadevstudio.optimizerdecos.core.descubrimiento.Subred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -21,36 +21,20 @@ import kotlin.test.assertTrue
 
 class InicioTest {
     private val tb009ka = DecoEncontrado("192.168.0.10", 3222, RespuestaAdb.CNXN, "TB009KA", verificado = true)
+    private val conAutorizacion = DecoEncontrado("192.168.0.30", 5555, RespuestaAdb.AUTH, null, verificado = true)
 
-    private class DescubridorFijo(
-        val decos: List<DecoEncontrado>,
-    ) : Descubridor {
-        override fun buscar(
-            subred: Subred,
-            puertos: List<Int>,
-        ): Flow<DecoEncontrado> = flowOf(*decos.toTypedArray())
-    }
-
-    private class ConnectorQueAnota : AdbConnector {
-        val llamadas = mutableListOf<Pair<String, Int>>()
-
-        override suspend fun connect(
-            host: String,
-            port: Int,
-            timeoutMs: Long,
-        ): Result<AdbSession> {
-            llamadas += host to port
-            return Result.failure(ConexionError.PuertoCerrado)
-        }
-    }
+    private fun CoroutineScope.inicio(
+        connector: ConnectorGuionado,
+        decos: List<DecoEncontrado> = listOf(tb009ka),
+        almacen: AlmacenEnMemoria = AlmacenEnMemoria(),
+        esperaAutorizacionMs: Long = 30_000,
+        descubridor: Descubridor = DescubridorFijo(decos),
+    ) = Inicio(descubridor, connector, this, Recientes(almacen), esperaAutorizacionMs, pausaEntreIntentosMs = 10)
 
     @Test
     fun `HU-20 CA1 CA2 CA3 como se ve cada deco encontrado`() {
         assertEquals("TB009KA · 192.168.0.10:3222 · listo", etiqueta(tb009ka))
-        assertEquals(
-            "192.168.0.30:5555 · pide autorización (aceptá en la tele al conectar)",
-            etiqueta(DecoEncontrado("192.168.0.30", 5555, RespuestaAdb.AUTH, null, verificado = true)),
-        )
+        assertEquals("192.168.0.30:5555 · pide autorización (aceptá en la tele al conectar)", etiqueta(conAutorizacion))
         assertEquals("192.168.0.31:5555 · sin verificar", etiqueta(DecoEncontrado("192.168.0.31", 5555, null, null, verificado = false)))
     }
 
@@ -58,12 +42,12 @@ class InicioTest {
     fun `HU-20 la busqueda junta los decos y avisa si no hay red o no encontro nada`() =
         runBlocking {
             val red = Subred("192.168.0.0/24", listOf("192.168.0.10"))
-            val conDecos = Inicio(DescubridorFijo(listOf(tb009ka)), ConnectorQueAnota(), this)
+            val conDecos = inicio(ConnectorGuionado())
             conDecos.buscar(red)!!.join()
             assertEquals(listOf(tb009ka), conDecos.estadoBusqueda.value.decos)
             assertEquals(false, conDecos.estadoBusqueda.value.buscando)
 
-            val vacio = Inicio(DescubridorFijo(emptyList()), ConnectorQueAnota(), this)
+            val vacio = inicio(ConnectorGuionado(), decos = emptyList())
             vacio.buscar(red)!!.join()
             assertEquals(Inicio.NINGUNO, vacio.estadoBusqueda.value.aviso)
             vacio.buscar(null)
@@ -84,7 +68,7 @@ class InicioTest {
                         return flowOf()
                     }
                 }
-            val i = Inicio(espia, ConnectorQueAnota(), this)
+            val i = inicio(ConnectorGuionado(), descubridor = espia)
             assertNull(i.buscar(null))
             assertEquals(Inicio.SIN_WIFI, i.estadoBusqueda.value.aviso)
             assertFalse(busco)
@@ -106,7 +90,7 @@ class InicioTest {
                             emit(tarde)
                         }
                 }
-            val i = Inicio(lento, ConnectorQueAnota(), this)
+            val i = inicio(ConnectorGuionado(), descubridor = lento)
             val busqueda = i.buscar(Subred("192.168.0.0/24", listOf("192.168.0.10", "192.168.0.20")))!!
             while (i.estadoBusqueda.value.decos
                     .isEmpty()
@@ -121,11 +105,22 @@ class InicioTest {
         }
 
     @Test
+    fun `HU-20 CA6 al perder el Wi-Fi con un deco conectado se cierra la sesion`() =
+        runBlocking {
+            val connector = ConnectorGuionado()
+            val i = inicio(connector)
+            i.tocar(tb009ka)!!.join()
+            i.cambioDeRed()
+            assertTrue(connector.sesiones.single().cerrada)
+            assertNull(i.estadoConexion.value.conectado)
+        }
+
+    @Test
     fun `HU-20 un resultado repetido del mismo IP y puerto reemplaza al anterior`() =
         runBlocking {
             val sinVerificar = DecoEncontrado("192.168.0.10", 5555, null, null, verificado = false)
             val verificado = DecoEncontrado("192.168.0.10", 5555, RespuestaAdb.CNXN, "TB009KA", verificado = true)
-            val i = Inicio(DescubridorFijo(listOf(sinVerificar, verificado)), ConnectorQueAnota(), this)
+            val i = inicio(ConnectorGuionado(), decos = listOf(sinVerificar, verificado))
             i.buscar(Subred("192.168.0.0/24", listOf("192.168.0.10")))!!.join()
             assertEquals(listOf(verificado), i.estadoBusqueda.value.decos)
         }
@@ -133,9 +128,9 @@ class InicioTest {
     @Test
     fun `HU-20 un deco con ADB por TLS se muestra pero no se toca`() =
         runBlocking {
-            val connector = ConnectorQueAnota()
+            val connector = ConnectorGuionado()
             val tls = DecoEncontrado("192.168.0.40", 37_000, RespuestaAdb.STLS, null, verificado = true)
-            assertNull(Inicio(DescubridorFijo(listOf(tls)), connector, this).tocar(tls))
+            assertNull(inicio(connector, decos = listOf(tls)).tocar(tls))
             assertTrue(connector.llamadas.isEmpty())
             assertFalse(sePuedeTocar(tls))
         }
@@ -143,13 +138,85 @@ class InicioTest {
     @Test
     fun `HU-20 CA4 tocar un deco encontrado conecta con su IP y puerto`() =
         runBlocking {
-            val connector = ConnectorQueAnota()
-            val inicio = Inicio(DescubridorFijo(listOf(tb009ka)), connector, this)
-            inicio.tocar(tb009ka)!!.join()
+            val connector = ConnectorGuionado()
+            inicio(connector).tocar(tb009ka)!!.join()
             assertEquals(listOf("192.168.0.10" to 3222), connector.llamadas)
-            assertTrue(
-                inicio.estadoConexion.value.texto
-                    .startsWith("Puerto cerrado"),
+        }
+
+    @Test
+    fun `HU-01 CA1 al conectar muestra Conectado con el modelo y deja la sesion abierta`() =
+        runBlocking {
+            val connector = ConnectorGuionado()
+            val i = inicio(connector)
+            i.conectar("192.168.0.10", 3222)!!.join()
+            val e = i.estadoConexion.value
+            assertEquals(DecoConectado("192.168.0.10", 3222, "TB009KA", "Hivendor"), e.conectado)
+            assertEquals("Conectado · TB009KA (Hivendor) · 192.168.0.10:3222", e.texto)
+            assertEquals(false, connector.sesiones.single().cerrada)
+
+            i.desconectar()
+            assertTrue(connector.sesiones.single().cerrada)
+            assertNull(i.estadoConexion.value.conectado)
+        }
+
+    @Test
+    fun `HU-01 CA2 puerto cerrado muestra como seguir`() =
+        runBlocking {
+            val i = inicio(ConnectorGuionado(ConexionError.PuertoCerrado), decos = emptyList())
+            i.conectar("192.168.0.10", 5555)!!.join()
+            assertEquals("Puerto cerrado: activá la depuración ADB o probá otro puerto (5555 / 3222)", i.estadoConexion.value.texto)
+            assertNull(i.estadoConexion.value.conectado)
+        }
+
+    @Test
+    fun `HU-01 CA3 si pide autorizacion avisa y reintenta solo hasta que se acepta`() =
+        runBlocking {
+            val connector = ConnectorGuionado(ConexionError.NoAutorizado, ConexionError.NoAutorizado, null)
+            val i = inicio(connector, decos = listOf(conAutorizacion))
+            val vistos = mutableListOf<String>()
+            val mirar = launch { i.estadoConexion.collect { vistos += it.texto } }
+            i.conectar("192.168.0.30", 5555)!!.join()
+            mirar.cancel()
+            assertTrue(vistos.any { it.contains("Aceptá la autorización en la tele") }, vistos.toString())
+            assertEquals(3, connector.llamadas.size)
+            assertEquals(
+                "192.168.0.30",
+                i.estadoConexion.value.conectado
+                    ?.host,
+            )
+        }
+
+    @Test
+    fun `HU-01 CA3 si nunca se acepta se rinde al pasar el tiempo`() =
+        runBlocking {
+            val connector = ConnectorGuionado(ConexionError.NoAutorizado)
+            val i = inicio(connector, decos = listOf(conAutorizacion), esperaAutorizacionMs = 200)
+            val inicioMs = System.currentTimeMillis()
+            i.conectar("192.168.0.30", 5555)!!.join()
+            assertTrue(System.currentTimeMillis() - inicioMs in 200..2_000)
+            assertTrue(connector.llamadas.size > 1)
+            assertEquals("No se aceptó la autorización en la tele. Volvé a conectar y aceptala.", i.estadoConexion.value.texto)
+        }
+
+    @Test
+    fun `HU-01 CA4 al conectar queda en recientes y tocarlo reconecta`() =
+        runBlocking {
+            val almacen = AlmacenEnMemoria()
+            val connector = ConnectorGuionado()
+            inicio(connector, almacen = almacen).conectar("192.168.0.10", 3222)!!.join()
+
+            // La app se vuelve a abrir: los recientes salen de lo guardado.
+            val deNuevo = inicio(connector, almacen = almacen)
+            val r =
+                deNuevo.recientes.estado.value
+                    .single()
+            assertEquals(Reciente("192.168.0.10", 3222, "TB009KA"), r)
+            deNuevo.tocar(r)!!.join()
+            assertEquals(2, connector.llamadas.size)
+            assertEquals(
+                "TB009KA",
+                deNuevo.estadoConexion.value.conectado
+                    ?.modelo,
             )
         }
 }

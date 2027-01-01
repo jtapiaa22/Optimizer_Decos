@@ -31,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,12 +51,14 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Inicio: buscar decos en la red (HU-20) o ingresar IP y puerto. La conexión completa (recientes, sesión) llega con HU-01. */
+/** Inicio: el deco conectado, los recientes (HU-01), buscar en la red (HU-20) o ingresar IP y puerto. */
 @Composable
 private fun PantallaInicio(vm: InicioViewModel = viewModel()) {
     val busqueda by vm.inicio.estadoBusqueda.collectAsStateWithLifecycle()
     val conexion by vm.inicio.estadoConexion.collectAsStateWithLifecycle()
     val wifi by vm.wifi.subred.collectAsStateWithLifecycle()
+    val recientes by vm.inicio.recientes.estado
+        .collectAsStateWithLifecycle()
     var host by rememberSaveable { mutableStateOf("") }
     var puerto by rememberSaveable { mutableStateOf("5555") }
 
@@ -66,6 +67,32 @@ private fun PantallaInicio(vm: InicioViewModel = viewModel()) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text("Optimizer Decos", style = MaterialTheme.typography.titleLarge)
+
+        conexion.conectado?.let { deco ->
+            ElevatedCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(Inicio.textoConectado(deco), style = MaterialTheme.typography.titleMedium)
+                    OutlinedButton(onClick = vm.inicio::desconectar) { Text("Desconectar") }
+                }
+            }
+        }
+        if (conexion.texto.isNotEmpty() && conexion.conectado == null) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (conexion.ocupado) CircularProgressIndicator(Modifier.size(24.dp))
+                Text(conexion.texto)
+            }
+        }
+
+        if (recientes.isNotEmpty()) {
+            Text("Recientes", style = MaterialTheme.typography.titleMedium)
+            for (r in recientes) {
+                ElevatedCard(
+                    onClick = { vm.inicio.tocar(r) },
+                    enabled = wifi != null && !conexion.ocupado,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("${r.nombre ?: "Deco"} · ${r.ip}:${r.puerto}", Modifier.padding(16.dp)) }
+            }
+        }
 
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             // HU-20 CA6: sin Wi‑Fi no se busca.
@@ -113,7 +140,6 @@ private fun PantallaInicio(vm: InicioViewModel = viewModel()) {
             enabled = wifi != null && !conexion.ocupado && host.isNotEmpty() && puerto.isNotEmpty(),
             onClick = { vm.inicio.conectar(host, puerto.toInt()) },
         ) { Text("Conectar") }
-        if (conexion.texto.isNotEmpty()) Text(conexion.texto, fontFamily = FontFamily.Monospace)
 
         Text(stringResource(R.string.copyright), style = MaterialTheme.typography.labelSmall)
     }
