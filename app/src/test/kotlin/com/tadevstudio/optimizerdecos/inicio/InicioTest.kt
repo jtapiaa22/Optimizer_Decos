@@ -160,6 +160,16 @@ class InicioTest {
         }
 
     @Test
+    fun `HU-02 al conectar se lee la ficha real del deco`() =
+        runBlocking {
+            val i = inicio(ConnectorGuionado())
+            i.tocar(tb009ka)!!.join()
+            val ficha = i.estadoConexion.value.ficha!!
+            assertEquals(28, ficha.sdkReal)
+            assertTrue(ficha.versionDeclaradaFalsa)
+        }
+
+    @Test
     fun `HU-01 CA2 puerto cerrado muestra como seguir`() =
         runBlocking {
             val i = inicio(ConnectorGuionado(ConexionError.PuertoCerrado), decos = emptyList())

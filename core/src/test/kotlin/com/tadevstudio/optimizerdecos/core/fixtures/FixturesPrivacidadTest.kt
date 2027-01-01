@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 class FixturesPrivacidadTest {
     private val mac = Regex("""\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\b""", RegexOption.IGNORE_CASE)
     private val ipPrivada = Regex("""\b(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))(?:\.\d{1,3}){2,3}\b""")
-    private val claveSerie = Regex("""^\[[^\]]*serialno\]: \[(.*)]$""")
+    private val claveSerie = Regex("""^\[[^\]]*(?:serialno|chipid|cpuid|deviceid)\]: \[(.*)]$""")
 
     @Test
     fun `T-03 hay fixtures`() {

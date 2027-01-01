@@ -35,6 +35,12 @@ class SesionFalsa(
         when (cmd) {
             "getprop ro.product.model" -> ShellResult(0, "TB009KA\n", "")
             "getprop ro.product.manufacturer" -> ShellResult(0, "Hivendor\n", "")
+            "getprop" ->
+                ShellResult(
+                    0,
+                    "[ro.product.model]: [TB009KA]\n[ro.build.version.sdk]: [28]\n[ro.build.version.release]: [12.1]\n",
+                    "",
+                )
             else -> ShellResult(1, "", "no esperado: $cmd")
         }
 

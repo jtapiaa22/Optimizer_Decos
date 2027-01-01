@@ -236,8 +236,8 @@ Como técnico, quiero ver los datos reales del deco, para no prometer nada en ba
 - CA2: Dado un deco con `MemTotal` de 8 GB y `/proc/zoneinfo` que suma ~1 GB, cuando veo la ficha, entonces la RAM real es ~1 GB y se marca la declarada como falsa.
 - CA3: Dado `ro.adb.secure=0`, cuando veo la ficha, entonces aparece la advertencia "Cualquiera en la red tiene shell en este deco".
 - CA4: La ficha muestra los launchers que responden a HOME.
-- Detalles: fixtures de TB009KA y D9 PRO (T-03). **Pendiente:** no hay fixture real con RAM falseada ni con "Android 14 / SDK 25";
-  si no aparece una caja así, la HU arma un caso sintético desde `devices/mbox-rk322x/README.md` (ver `fixtures/README.md`).
+- Detalles: fixtures de TB009KA, FlowBox-F1 (honesto) y el sintético de la MBOX (RAM falseada y "Android 14 / SDK 25", armado desde
+  `devices/mbox-rk322x/README.md`). Criterios en D-20.
 
 **HU-03 · Respaldo automático** (Ref. RU-03) · E2 · Técnico
 Como técnico, quiero que se respalde el deco antes de tocarlo, para poder volver al estado original.
@@ -355,7 +355,7 @@ sprint 3). HU-10/HU-11 dependen de HU-09. Las cosas de "desarrollador" (esquelet
 | RU | RF | HU | Módulo | Test |
 |---|---|---|---|---|
 | RU-01 | RF-01, RF-02, RF-19 | HU-01, HU-20 | `:adb` AdbConnector, `:core` descubrimiento, `:core` diagnostico, `:app` Conexión | SaludoAdbTest, SubredTest, SocketDescubridorTest, InicioTest, RecientesTest, IdentidadTest |
-| RU-02 | RF-03 | HU-02 | `:core` diagnostico | FichaTest |
+| RU-02 | RF-03 | HU-02 | `:core` diagnostico, `:app` Ficha | FichaTest, FichaTextosTest, InicioTest |
 | RU-03 | RF-04, RF-08 | HU-03, HU-06 | `:core` respaldo, acciones/journal | RespaldoTest, JournalTest |
 | RU-04 | RF-05, RF-06, RF-10, RF-16 | HU-04, HU-05, HU-08, HU-14 | `:core` catalogo, acciones, riesgo | CatalogoTest, EjecutorTest, RiesgoTest |
 | RU-05 | RF-09, RF-10, RF-13 | HU-07, HU-08, HU-11 | `:core` red, riesgo; `:app` asistente | ProcNetTcpTest, RedTest |

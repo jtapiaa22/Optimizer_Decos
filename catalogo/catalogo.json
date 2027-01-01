@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "entradas": [
     {
       "paquete": "android",
@@ -847,6 +847,160 @@
       "accion": "PREGUNTAR",
       "motivo": "Kodi",
       "fuente": "devices/d9pro-hisilicon"
+    },
+    {
+      "paquete": "com.android.localtransport",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Transporte de respaldo del sistema",
+      "fuente": "AOSP (núcleo; visto en fixtures/flowbox-f1-amlogic)"
+    },
+    {
+      "paquete": "com.android.managedprovisioning",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Aprovisionamiento del sistema (configuración inicial y perfiles)",
+      "fuente": "AOSP (núcleo; visto en fixtures/flowbox-f1-amlogic)"
+    },
+    {
+      "paquete": "com.android.mtp",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Transferencia de archivos por USB (MTP) del sistema",
+      "fuente": "AOSP (núcleo; visto en fixtures/flowbox-f1-amlogic)"
+    },
+    {
+      "paquete": "com.android.networkstack.inprocess",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Pila de red del sistema (conectividad y validación del Wi‑Fi)",
+      "fuente": "AOSP (núcleo; visto en fixtures/flowbox-f1-amlogic)"
+    },
+    {
+      "paquete": "com.android.networkstack.permissionconfig",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Permisos de la pila de red del sistema",
+      "fuente": "AOSP (núcleo; visto en fixtures/flowbox-f1-amlogic)"
+    },
+    {
+      "paquete": "com.android.soundpicker",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Selector de sonidos del sistema: otras apps lo llaman por intent",
+      "fuente": "AOSP (núcleo; visto en fixtures/flowbox-f1-amlogic)"
+    },
+    {
+      "paquete": "com.android.tv.frameworkpackagestubs",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Atiende intents del sistema que Android TV no implementa; sin él, otras apps fallan",
+      "fuente": "AOSP (núcleo; visto en fixtures/flowbox-f1-amlogic)"
+    },
+    {
+      "paquete": "com.droidlogic",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Recursos del framework de Amlogic (droidlogic-res)",
+      "fuente": "devices/flowbox-f1 y fixtures/flowbox-f1-amlogic"
+    },
+    {
+      "paquete": "com.droidlogic.tv.settings",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Ajustes de Android TV de Amlogic (pantalla, HDMI, CEC)",
+      "fuente": "devices/flowbox-f1 y fixtures/flowbox-f1-amlogic"
+    },
+    {
+      "paquete": "com.sdt.rcupair",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Emparejar el control remoto Bluetooth",
+      "fuente": "devices/flowbox-f1 y fixtures/flowbox-f1-amlogic"
+    },
+    {
+      "paquete": "com.sdt.frontpanelledsservice",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "LEDs del frente del deco (hardware)",
+      "fuente": "devices/flowbox-f1 y fixtures/flowbox-f1-amlogic"
+    },
+    {
+      "paquete": "com.sdt.customization",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Configuración de Android TV del fabricante (SdtAtvConfiguration); función sin documentar, no se toca",
+      "fuente": "devices/flowbox-f1 y fixtures/flowbox-f1-amlogic"
+    },
+    {
+      "paquete": "com.sdt.dialogservice",
+      "categoria": "CRITICO",
+      "accion": "NINGUNA",
+      "motivo": "Servicio de diálogos del fabricante; función sin documentar, no se toca",
+      "fuente": "devices/flowbox-f1 y fixtures/flowbox-f1-amlogic"
+    },
+    {
+      "paquete": "com.sdt.cert.manager",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Certificados del servicio de Flow (SdtCoreService, puertos 18443/17443 de tms-api): gestión del operador, igual que TR-069/369",
+      "fuente": "devices/flowbox-f1 y fixtures/flowbox-f1-amlogic"
+    },
+    {
+      "paquete": "com.sdt.remotecontrolota",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Actualización del firmware del control remoto (de Skyworth/Flow)",
+      "fuente": "devices/flowbox-f1 y fixtures/flowbox-f1-amlogic"
+    },
+    {
+      "paquete": "com.sdt.rcuotaActivity",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Pantalla de actualización del control remoto (de Skyworth/Flow)",
+      "fuente": "devices/flowbox-f1 y fixtures/flowbox-f1-amlogic"
+    },
+    {
+      "paquete": "com.skyworth.platform.skyplatformservice",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Servicio de plataforma de Skyworth; en la caja documentada ya venía apagado y anda bien",
+      "fuente": "devices/flowbox-f1 y fixtures/flowbox-f1-amlogic"
+    },
+    {
+      "paquete": "com.skyworth.skylogcatservice",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Registros (logcat) de Skyworth; ya venía apagado en la caja documentada",
+      "fuente": "devices/flowbox-f1 y fixtures/flowbox-f1-amlogic"
+    },
+    {
+      "paquete": "com.skyworthdigital.diagnose",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Diagnóstico de Skyworth; ya venía apagado en la caja documentada",
+      "fuente": "devices/flowbox-f1 y fixtures/flowbox-f1-amlogic"
+    },
+    {
+      "paquete": "com.amazon.amazonvideo.livingroom",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Prime Video de fábrica: depende de si el cliente lo usa",
+      "fuente": "devices/flowbox-f1 y fixtures/flowbox-f1-amlogic"
+    },
+    {
+      "paquete": "ar.com.flow.radiosymusica",
+      "categoria": "PREGUNTAR",
+      "accion": "PREGUNTAR",
+      "motivo": "Radios y música de Flow: depende de si el cliente usa el servicio de Flow",
+      "fuente": "devices/flowbox-f1 y fixtures/flowbox-f1-amlogic"
+    },
+    {
+      "paquete": "com.google.android.feedback",
+      "categoria": "BLOAT",
+      "accion": "DESACTIVAR",
+      "motivo": "Comentarios de Google: se desactivó en la limpieza de la caja documentada",
+      "fuente": "devices/flowbox-f1 y fixtures/flowbox-f1-amlogic"
     }
   ]
 }

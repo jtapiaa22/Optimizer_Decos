@@ -39,7 +39,7 @@ COMANDOS = {
 CLAVES_PRIVADAS = re.compile(
     # "mac" solo como palabra (wifi.mac, mac_address, macaddr), para no tachar ro.dolby.dmacert ni wlan.driver.*
     r"serial|(?:^|[._\[])mac(?:addr|_address)?(?=[._\]]|$)|macaddr|ssid|bssid|imei|meid|android_id|bluetooth_(address|name)|"
-    r"bt\.name|net\.bt|ethaddr|wifiaddr|hostname|\.dns|dhcp|gateway|ipaddress|ipv6addr|account|password|token",
+    r"bt\.name|net\.bt|ethaddr|wifiaddr|hostname|\.dns|dhcp|gateway|ipaddress|ipv6addr|account|password|token|chipid|cpuid|deviceid|device_id",
     re.I,
 )
 MAC = re.compile(r"\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\b", re.I)

@@ -132,6 +132,15 @@ Huella SHA-256 del certificado: `30d457225a7e773e6c00e395043fed5944e2ad204defa0b
 Descartado: `keystore.properties` en la raíz (contraseña en texto plano junto al código) y firmar el release con la clave de debug
 (lo que había desde T-01).
 
+**D-20 · Cuándo la ficha marca algo como falso** (2027-01-01, HU-02)
+- **Versión:** la declarada (`ro.build.version.release`) tiene que empezar con la que corresponde al SDK real: "7.1.2" con SDK 25
+  está bien, "12.1" con SDK 28 (TB009KA) o "14.0" con SDK 25 (MBOX) es falsa. Un SDK fuera de la tabla no se marca.
+- **RAM:** el kernel reserva memoria, así que en un deco honesto `MemTotal` es algo menor que la RAM de `/proc/zoneinfo` (Flow:
+  1937 de 2048 MB; TB009KA: 1024 de 1024). Se marca falsa si `MemTotal` la supera en más de un 25 % (MBOX: 7983 contra 1024 MB).
+- **ADB:** solo `ro.adb.secure=1` cuenta como seguro; vacío (TB009KA) o `0` (MBOX) muestra la advertencia.
+- Sin `cmd package` (SDK < 24) o si falla, la lista de launchers queda vacía y la ficha lo dice.
+Descartado: comparar `MemTotal` con tamaños "de fábrica" (1, 2, 4 GB): la reserva del kernel varía por caja.
+
 ## Retrospectivas
 (Se agregan al cerrar cada sprint: ¿qué salió bien?, ¿qué falló?, ¿qué regla nueva va a AGENTS.md?)
 

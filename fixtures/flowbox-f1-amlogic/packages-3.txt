@@ -1,0 +1,16 @@
+package:com.jgx.downloader
+package:io.gh.reisxd.tizentube.cobalt
+package:com.alexvas.dvr.pro
+package:com.directv.dtvlatam
+package:com.alphainventor.filemanager
+package:com.xtreme.tv
+package:com.android.mgstvN0F4C3
+package:com.saltamonteslite.app
+package:com.roysolberg.android.developertools
+package:com.univtec.lpf.app
+package:com.example.puntoplay
+package:com.jgx.launcher
+package:flar2.homebutton
+package:com.catchingnow.icebox
+package:com.google.android.playtv.premium
+package:com.skidush.clonex

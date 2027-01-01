@@ -1,0 +1,8 @@
+[ro.adb.secure]: [0]
+[ro.build.fingerprint]: [rockchip/rk322x_box/rk322x_box:7.1.2/NHG47K/rv.1.0.20250514:userdebug/test-keys]
+[ro.build.version.release]: [14.0]
+[ro.build.version.sdk]: [25]
+[ro.product.cpu.abi]: [armeabi-v7a]
+[ro.product.manufacturer]: [rockchip]
+[ro.product.model]: [MBOX]
+[ro.serialno]: [REDACTADO]

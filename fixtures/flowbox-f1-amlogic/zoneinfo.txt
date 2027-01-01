@@ -1,0 +1,89 @@
+Node 0, zone      DMA
+  per-node stats
+      nr_inactive_anon 62536
+      nr_active_anon 119791
+      nr_inactive_file 41363
+      nr_active_file 28648
+      nr_unevictable 4051
+      nr_isolated_anon 0
+      nr_isolated_file 0
+      nr_pages_scanned 0
+      workingset_refault 1968118
+      workingset_activate 617827
+      workingset_restore 345049
+      workingset_nodereclaim 6177
+      nr_anon_pages 179009
+      nr_mapped    59821
+      nr_file_pages 79323
+      nr_dirty     6
+      nr_writeback 0
+      nr_writeback_temp 0
+      nr_shmem     3174
+      nr_shmem_hugepages 0
+      nr_shmem_pmdmapped 0
+      nr_anon_transparent_hugepages 0
+      nr_unstable  0
+      nr_vmscan_write 222206
+      nr_vmscan_immediate_reclaim 3555
+      nr_dirtied   904477
+      nr_written   1119946
+  pages free     66034
+        min      3072
+        low      9635
+        high     13603
+   node_scanned  0
+        spanned  524288
+        present  524288
+        managed  496115
+        protection: (0, 0, 0)
+      nr_free_pages 66034
+      nr_zone_inactive_anon 62536
+      nr_zone_active_anon 119791
+      nr_zone_inactive_file 41363
+      nr_zone_active_file 28648
+      nr_zone_unevictable 4051
+      nr_zone_write_pending 6
+      nr_mlock     4051
+      nr_slab_reclaimable 8800
+      nr_slab_unreclaimable 20321
+      nr_page_table_pages 10047
+      nr_kernel_stack 31632
+      nr_overhead  0
+      nr_bounce    0
+      nr_zspages   37699
+      nr_free_unmovable 2383
+      nr_free_movable 13205
+      nr_free_reclaimable 630
+      nr_free_highatomic 895
+      nr_free_cma  48902
+      nr_free_isolate 0
+      nr_inactive_anon_cma 18109
+      nr_active_anon_cma 28234
+      nr_inactive_file_cma 10351
+      nr_active_file_cma 3301
+      nr_unevictable_file_cma 839
+      nr_cma_isolated 0
+  pagesets
+    cpu: 0
+              count: 32
+              high:  186
+              batch: 31
+  vm stats threshold: 30
+    cpu: 1
+              count: 166
+              high:  186
+              batch: 31
+  vm stats threshold: 30
+    cpu: 2
+              count: 121
+              high:  186
+              batch: 31
+  vm stats threshold: 30
+    cpu: 3
+              count: 121
+              high:  186
+              batch: 31
+  vm stats threshold: 30
+  node_unreclaimable:  0
+  start_pfn:           0
+  node_inactive_ratio: 0
