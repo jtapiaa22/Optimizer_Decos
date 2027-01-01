@@ -125,9 +125,33 @@ Descartado: subir el timeout de conexión (un /24 pasaría los 20 s) y leer la t
 ## Retrospectivas
 (Se agregan al cerrar cada sprint: ¿qué salió bien?, ¿qué falló?, ¿qué regla nueva va a AGENTS.md?)
 
-**Sprint 1 · notas para la retrospectiva (al cerrar el sprint)**
-- Se mergeó el #32 sin la revisión en frío porque el autor pidió ir rápido. La revisión llegó después y encontró un bug grave
-  (búsqueda por datos móviles). Regla: no se mergea sin revisión en frío salvo que el autor diga explícitamente que se saltee.
-- En ramas de HU y de fix entraron un cambio de contrato (§10, #32) y un CA nuevo (HU-20 CA6, #33). Regla nueva en AGENTS.md:
-  un CA nuevo o un cambio de contrato va con su issue; si se hace en la misma rama, el PR lo dice y cierra ese issue.
-- El ARP frío solo apareció al probar con el Wi‑Fi recién reconectado: las pruebas de red se hacen también con la tabla ARP vacía.
+**Sprint 1 · retrospectiva** (2027-01-01)
+Entró: HU-20 (buscar decos, #32 y su revisión #33), HU-01 (conectar, #41) y HU-19 (Acerca de, #42). 51 tests. Demo en el S9
+(Android 10): búsqueda en ~11,4 s también con el Wi‑Fi recién conectado; conectar, puerto cerrado y Recientes contra la TB009KA;
+autorización contra el FlowBox-F1; Acerca de con versión, autoría y licencias.
+
+¿Qué salió bien?
+- Probar contra decos reales encontró lo que los tests no veían: los puertos cerrados que no contestan (D-16), el ARP frío (D-18)
+  y que el S9 usado como deco no completa la autorización (con el FlowBox-F1 sí anda).
+- La revisión en frío del #32 encontró un bug grave (la búsqueda podía salir por los datos móviles, D-17) antes de que llegara a un técnico.
+- Cada corrección llevó un test que falla con el código anterior (mutaciones del saludo, del repaso y del límite de lectura).
+
+¿Qué falló?
+- Se mergearon #32, #41 y #42 sin revisión en frío porque el autor pidió ir rápido. El #32 tenía el bug grave.
+- En ramas de HU y de fix entraron un cambio de contrato (§10, #32) y CA nuevos (HU-20 CA6, #33; cierre de sesión, #40).
+- El token de GitHub no puede editar ni cerrar issues: T-01 (#3) y T-02 (#4) siguen abiertos aunque están hechos, y los issues
+  no quedaron asignados a su milestone.
+- No se pudo probar el Wi‑Fi sin internet con los datos móviles como red activa: el chip del S9 no tiene datos (#39).
+- Un error propio: un `git checkout` para deshacer un cambio temporal borró ediciones sin commitear. Se rehicieron.
+
+¿Qué regla nueva va a AGENTS.md?
+- Ya entraron: un CA nuevo o un cambio de contrato lleva su issue; las pruebas de red también con la tabla ARP vacía.
+- No se mergea sin revisión en frío salvo que el autor diga explícitamente que se saltee (se mantiene como regla de trabajo, ya
+  está en la Definición de Hecho).
+
+Pendientes que pasan al backlog:
+- #39 probar HU-20 CA6 con los datos móviles como red activa (hace falta un celular con datos).
+- #38 T-07 servicio de red de la app: antes de HU-09 (Claude) y HU-12/13/14 (descargas).
+- T-05 firma del APK, antes de la primera release: sin firma no se marca release al cierre de este sprint.
+- Revisión en frío, a posteriori, de #41 y #42.
+- Cerrar #3 y #4 y asignar milestones cuando el token tenga "Issues: Read and write".
