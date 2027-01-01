@@ -8,7 +8,8 @@ object Fixtures {
     val raiz: File =
         generateSequence(File("").absoluteFile) { it.parentFile }
             .map { File(it, "fixtures") }
-            .first { it.isDirectory }
+            .firstOrNull { it.isDirectory }
+            ?: error("No se encontró la carpeta fixtures/ subiendo desde ${File("").absolutePath}")
 
     fun texto(
         caja: String,

@@ -37,12 +37,14 @@ COMANDOS = {
 }
 
 CLAVES_PRIVADAS = re.compile(
-    r"serial|mac|ssid|bssid|imei|meid|android_id|bluetooth_(address|name)|bt\.name|net\.bt|ethaddr|wifiaddr|"
-    r"hostname|\.dns|dhcp|gateway|ipaddress|account|password|token|wlan\.|eth0",
+    # "mac" solo como palabra (wifi.mac, mac_address, macaddr), para no tachar ro.dolby.dmacert ni wlan.driver.*
+    r"serial|(?:^|[._\[])mac(?:addr|_address)?(?=[._\]]|$)|macaddr|ssid|bssid|imei|meid|android_id|bluetooth_(address|name)|"
+    r"bt\.name|net\.bt|ethaddr|wifiaddr|hostname|\.dns|dhcp|gateway|ipaddress|ipv6addr|account|password|token",
     re.I,
 )
 MAC = re.compile(r"\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\b", re.I)
-IP_PRIVADA = re.compile(r"\b(?:10|127|192\.168|172\.(?:1[6-9]|2\d|3[01]))(?:\.\d{1,3}){2,3}\b")
+# 127.x (loopback) no es dato privado: se deja como está.
+IP_PRIVADA = re.compile(r"\b(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))(?:\.\d{1,3}){2,3}\b")
 
 
 def hex_le_a_ip(h):
@@ -65,10 +67,26 @@ def tapar_ipv4_hex(h):
     return ip_a_hex_le("192.168.0." + ip.split(".")[-1]) if es_privada(ip) else h
 
 
+# IPv6 en /proc/net/tcp6: 32 hex. Las nativas (globales o fe80::) pueden llevar la MAC adentro (EUI-64): se reemplazan
+# por 2001:db8::1 (rango de documentación). Se dejan :: , ::1 y las IPv4 mapeadas (con la IPv4 saneada).
+IPV6_CERO = "0" * 32
+IPV6_LOOPBACK = "00000000000000000000000001000000"
+IPV4_MAPEADA = "0000000000000000FFFF0000"
+IPV6_DOC = "B80D0120000000000000000001000000"
+
+
+def tapar_ipv6_hex(h):
+    if h in (IPV6_CERO, IPV6_LOOPBACK):
+        return h
+    if h.startswith(IPV4_MAPEADA):
+        return IPV4_MAPEADA + tapar_ipv4_hex(h[24:])
+    return IPV6_DOC
+
+
 def sanear_tcp(texto):
-    # tcp: "0A04A8C0:0CD2"; tcp6 con IPv4 mapeada: "0000000000000000FFFF0000" + IPv4 LE
-    texto = re.sub(r"(?<![0-9A-F])([0-9A-F]{8}):", lambda m: tapar_ipv4_hex(m.group(1)) + ":", texto)
-    return re.sub(r"0000000000000000FFFF0000([0-9A-F]{8})", lambda m: "0000000000000000FFFF0000" + tapar_ipv4_hex(m.group(1)), texto)
+    # tcp: "0A04A8C0:0CD2" (IPv4 en hex little-endian); tcp6: 32 hex + ":" + puerto
+    texto = re.sub(r"(?<![0-9A-F])([0-9A-F]{32}):", lambda m: tapar_ipv6_hex(m.group(1)) + ":", texto)
+    return re.sub(r"(?<![0-9A-F])([0-9A-F]{8}):(?=[0-9A-F]{4}\b)", lambda m: tapar_ipv4_hex(m.group(1)) + ":", texto)
 
 
 def sanear(nombre, texto):

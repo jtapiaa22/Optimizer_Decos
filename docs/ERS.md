@@ -195,7 +195,8 @@ Como técnico, quiero ver los datos reales del deco, para no prometer nada en ba
 - CA2: Dado un deco con `MemTotal` de 8 GB y `/proc/zoneinfo` que suma ~1 GB, cuando veo la ficha, entonces la RAM real es ~1 GB y se marca la declarada como falsa.
 - CA3: Dado `ro.adb.secure=0`, cuando veo la ficha, entonces aparece la advertencia "Cualquiera en la red tiene shell en este deco".
 - CA4: La ficha muestra los launchers que responden a HOME.
-- Detalles: fixtures de MBOX y D9 PRO (T-03).
+- Detalles: fixtures de TB009KA y D9 PRO (T-03). **Pendiente:** no hay fixture real con RAM falseada ni con "Android 14 / SDK 25";
+  si no aparece una caja así, la HU arma un caso sintético desde `devices/mbox-rk322x/README.md` (ver `fixtures/README.md`).
 
 **HU-03 · Respaldo automático** (Ref. RU-03) · E2 · Técnico
 Como técnico, quiero que se respalde el deco antes de tocarlo, para poder volver al estado original.
