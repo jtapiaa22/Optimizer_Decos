@@ -49,5 +49,12 @@ Por qué: es la que ya funciona en IPTV JGX. Android Studio trae JBR 25, que Kot
 **Resultado T-02 (2027-01-01):** desde el Samsung S9 (Android 10) con dadb, conexión a la TB009KA (HiSilicon, puerto 3222,
 `ro.adb.secure` vacío) en 2,4 s; `getprop` OK. Falta probar un deco con `ro.adb.secure=1` (aviso de autorización), p. ej. Flow.
 
+**D-12 · Descubrir decos con el saludo ADB, como ScrcspyJGX** (2027-01-01)
+Por qué: la técnica de `ScrcspyJGX` (probar puertos habituales y mandar `CNXN`) encuentra los TV box con `adb tcpip` clásico, que no
+se anuncian por mDNS, y el deco devuelve su modelo en el saludo. Verificado: la TB009KA contestó
+`device::ro.product.name=TB009KA;ro.product.model=TB009KA;...` en el 3222. Se porta a Kotlin puro en `:core`.
+Descartado por ahora: mDNS (`_adb-tls-connect._tcp`, solo Android 11+ con depuración inalámbrica; queda como Could) y barrer los
+65535 puertos de un equipo ("Buscar puerto" de ScrcspyJGX; Could si aparece un deco con puerto raro).
+
 ## Retrospectivas
 (Se agregan al cerrar cada sprint: ¿qué salió bien?, ¿qué falló?, ¿qué regla nueva va a AGENTS.md?)

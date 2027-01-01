@@ -166,3 +166,24 @@ object InstaladorLauncher {
     suspend fun fijarComoHome(shell: DeviceShell, original: String?): Result<Unit>  // set-home-activity + verificación con HOME + dumpsys
 }
 ```
+
+## §10 Descubrimiento en la red (`:core`, `core/descubrimiento`; sockets en `:adb`)
+```kotlin
+val PUERTOS_ADB_HABITUALES = listOf(5555, 3222, 5556, 5557, 5558, 5559, 5560, 5565, 5585, 4444, 4567, 9999, 8888, 7000, 6666)
+enum class RespuestaAdb { CNXN, AUTH, STLS }
+object SaludoAdb {                                   // puro
+    fun paqueteCnxn(): ByteArray                     // "host::\0", versión 0x01000001, maxdata 256 KB, magic = cmd xor 0xFFFFFFFF
+    fun respuesta(buf: ByteArray): RespuestaAdb?     // null si no es un adbd (valida magic)
+    fun largoDatos(buf: ByteArray): Int              // uint32 LE en el byte 12
+    fun nombreDesdeBanner(banner: String): String?   // ro.product.model > name > device; '_' -> ' '
+}
+data class Subred(val cidr: String, val hosts: List<String>)
+fun esIpPrivada(ip: String): Boolean                 // 10/8, 172.16/12, 192.168/16
+fun subred(ip: String, prefijo: Int): Subred?        // prefijo < 22 -> /24 propio; > 30 -> null
+data class DecoEncontrado(val ip: String, val puerto: Int, val respuesta: RespuestaAdb?, val nombre: String?, val verificado: Boolean)
+interface Descubridor {                              // `:adb` lo implementa con java.net.Socket
+    fun buscar(subred: Subred, puertos: List<Int> = PUERTOS_ADB_HABITUALES): kotlinx.coroutines.flow.Flow<DecoEncontrado>
+}
+```
+- La IP y el prefijo del celular salen de `ConnectivityManager.getLinkProperties()` en `:app`.
+- Orden: primero el 5555 en todos los hosts, después el resto de los puertos. Timeout de conexión 600 ms, saludo 2 s, hasta 128 sockets a la vez.

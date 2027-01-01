@@ -15,7 +15,8 @@ lo respalda, detecta software basura o malicioso, aplica la limpieza de forma re
 ### 1.2 Alcance
 
 **Incluye (MVP):**
-- Conexión ADB por Wi‑Fi (IP + puerto, p. ej. 5555 o 3222) desde el celular, con autorización RSA.
+- Búsqueda de decos en la red local (saludo ADB en los puertos habituales, con el nombre del modelo) y conexión ADB por Wi‑Fi
+  (IP + puerto, p. ej. 5555 o 3222) desde el celular, con autorización RSA.
 - Ficha real del deco (SDK real, RAM real, fingerprint, `ro.adb.secure`), desenmascarando los datos falseados.
 - Respaldo automático en el celular antes de cualquier cambio.
 - Escaneo y clasificación de apps con un catálogo de paquetes conocidos (crítico / malicioso / bloat / preguntar / desconocido).
@@ -96,6 +97,7 @@ lo respalda, detecta software basura o malicioso, aplica la limpieza de forma re
 | RF-15 | El sistema descargará e instalará el último release de Descargol. | RU-08 |
 | RF-16 | El sistema actualizará el catálogo desde un JSON publicado en GitHub, conservando la copia incluida si no hay red. | RU-04, RU-09 |
 | RF-17 | El sistema recordará al terminar que hay que cerrar la depuración ADB y comprobará si el puerto sigue abierto. | RU-09 |
+| RF-19 | El sistema buscará decos con ADB en la red local del celular probando los puertos habituales con el saludo ADB, y mostrará IP, puerto, nombre del modelo (si el deco lo informa) y si pide autorización. | RU-01 |
 | RF-18 | El sistema mostrará la autoría "© 2027 TADevStudio. Todos los derechos reservados." en la pantalla de inicio y en "Acerca de", junto con la versión. | RU-10 |
 
 ### 3.3 Requisitos no funcionales (RNF)
@@ -112,6 +114,7 @@ lo respalda, detecta software basura o malicioso, aplica la limpieza de forma re
 | RNF-07 | Confiabilidad | Si la conexión se corta en medio de un lote, el journal refleja exactamente las acciones confirmadas por el deco y al reconectar se muestra el estado (test con shell falso que corta a mitad). |
 | RNF-08 | Usabilidad | Toda acción muestra en español qué hace y cómo se revierte antes de confirmarse. Cada botón principal (Escanear, Puertos raros, Recomendar, Instalar launcher) está a ≤ 2 toques de la pantalla del deco. |
 | RNF-09 | Costo | Antes de consultar a Claude se muestra el costo estimado; un análisis típico (≈300 paquetes) cuesta < US$ 0,30. |
+| RNF-18 | Eficiencia / red | La búsqueda revisa solo redes privadas (10/8, 172.16/12, 192.168/16), como máximo un /22 (si es más grande, el /24 del celular), y termina en ≤ 15 s en un /24 con los puertos habituales. |
 | RNF-10 | Compatibilidad | Celular: Android 10+ (API 29). Decos: SDK 21 a 34. |
 
 **De la organización**
@@ -136,22 +139,23 @@ lo respalda, detecta software basura o malicioso, aplica la limpieza de forma re
 | Must | T-02 Spike: conectar con `dadb` desde el S9 a un deco real y correr `getprop` | E1 | 0 |
 | Must | T-03 Fixtures de prueba desde `tv-backup-*` (getprop, packages-f) | — | 0 |
 | Must | T-04 Catálogo semilla (JSON) a partir de `devices/*/README.md` y el prompt | E3 | 0 |
+| Must | HU-20 Buscar decos en la red | E1 Conexión | 1 |
 | Must | HU-01 Conectar a un deco | E1 Conexión | 1 |
-| Must | HU-02 Ver la ficha real del deco | E2 Diagnóstico | 1 |
+| Must | HU-02 Ver la ficha real del deco | E2 Diagnóstico | 2 |
 | Must | HU-19 Acerca de / autoría TADevStudio | E7 Cierre | 1 |
 | Must | HU-03 Respaldo automático | E2 Diagnóstico | 2 |
-| Must | HU-04 Escanear y clasificar apps | E3 Limpieza | 2 |
-| Must | HU-05 Aplicar limpieza reversible | E3 Limpieza | 3 |
-| Must | HU-06 Deshacer acciones | E3 Limpieza | 3 |
-| Must | HU-07 Buscar apps abriendo puertos raros | E4 Seguridad | 4 |
-| Must | HU-08 Señales de riesgo por app | E4 Seguridad | 4 |
-| Must | HU-09 Configurar la API key | E5 Asistente | 5 |
-| Must | HU-10 Claude: recomendar qué borrar | E5 Asistente | 5 |
-| Must | HU-11 Claude: analizar conexiones raras | E5 Asistente | 6 |
-| Must | HU-12 Instalar JGX Launcher como Home | E6 Instalación | 6 |
-| Must | HU-13 Instalar Descargol | E6 Instalación | 7 |
-| Should | HU-14 Actualizar el catálogo desde GitHub | E3 Limpieza | 7 |
-| Should | HU-15 Cierre: recordar y comprobar ADB cerrado | E7 Cierre | 7 |
+| Must | HU-04 Escanear y clasificar apps | E3 Limpieza | 3 |
+| Must | HU-05 Aplicar limpieza reversible | E3 Limpieza | 4 |
+| Must | HU-06 Deshacer acciones | E3 Limpieza | 4 |
+| Must | HU-07 Buscar apps abriendo puertos raros | E4 Seguridad | 5 |
+| Must | HU-08 Señales de riesgo por app | E4 Seguridad | 5 |
+| Must | HU-09 Configurar la API key | E5 Asistente | 6 |
+| Must | HU-10 Claude: recomendar qué borrar | E5 Asistente | 6 |
+| Must | HU-11 Claude: analizar conexiones raras | E5 Asistente | 7 |
+| Must | HU-12 Instalar JGX Launcher como Home | E6 Instalación | 7 |
+| Must | HU-13 Instalar Descargol | E6 Instalación | 8 |
+| Should | HU-14 Actualizar el catálogo desde GitHub | E3 Limpieza | 8 |
+| Should | HU-15 Cierre: recordar y comprobar ADB cerrado | E7 Cierre | 8 |
 | Could | HU-16 Animaciones a 0,5 (con inverso) | E3 Limpieza | — |
 | Could | HU-17 Informe de la caja para compartir (markdown) | E7 Cierre | — |
 | Could | HU-18 Proponer entrada nueva al catálogo desde un desconocido | E3 Limpieza | — |
@@ -164,7 +168,7 @@ lo respalda, detecta software basura o malicioso, aplica la limpieza de forma re
 | Won't | Claude ejecutando acciones sin confirmación | — | — |
 | Won't | Servidor propio, cuentas, cobro | — | — |
 
-Con menos de 5 h por semana, los sprints son de 1 semana y cada uno lleva unos 5–7 criterios de aceptación. El MVP se estima en 8 sprints (≈ 2 meses).
+Con menos de 5 h por semana, los sprints son de 1 semana y cada uno lleva unos 5–7 criterios de aceptación. El MVP se estima en 9 sprints (≈ 2 meses y medio).
 
 ### 3.5 Historias de usuario
 
@@ -175,6 +179,15 @@ Como técnico, quiero conectarme al deco ingresando su IP y puerto, para trabaja
 - CA3: Dado un deco con `ro.adb.secure=1` que todavía no autorizó al celular, cuando conecto, entonces veo "Aceptá la autorización en la tele" y la app reintenta sola hasta 30 s.
 - CA4: Dado que me conecté antes a un deco, cuando abro la app, entonces aparece en "Recientes" y puedo reconectar con un toque.
 - Detalles: RNF-06, RNF-10.
+
+**HU-20 · Buscar decos en la red** (Ref. RU-01) · E1 · Técnico
+Como técnico, quiero que la app encuentre sola los decos con ADB en la red, para no tener que averiguar IP y puerto.
+- CA1: Dado un deco que responde `CNXN` en 3222 con `ro.product.model=TB009KA`, cuando toco "Buscar decos", entonces aparece "TB009KA · 192.168.x.y:3222 · listo".
+- CA2: Dado un deco que responde `AUTH`, entonces aparece con su IP:puerto y "pide autorización (aceptá en la tele al conectar)", sin nombre.
+- CA3: Dado un puerto abierto que no contesta el saludo (HTTP, SSH), entonces no aparece; salvo el 5555 abierto sin respuesta, que aparece como "sin verificar".
+- CA4: Tocar un deco encontrado conecta directamente (HU-01) con su IP y puerto.
+- CA5: Con el celular en una red /24, la búsqueda termina en ≤ 15 s y no revisa IPs fuera de redes privadas.
+- Detalles: RNF-18. Técnica tomada de ScrcspyJGX (`electron/portscan.cjs`, `lib.cjs`), verificada contra la TB009KA.
 
 **HU-02 · Ver la ficha real del deco** (Ref. RU-02) · E2 · Técnico
 Como técnico, quiero ver los datos reales del deco, para no prometer nada en base a datos falseados.
@@ -297,7 +310,7 @@ sprint 3). HU-10/HU-11 dependen de HU-09. Las cosas de "desarrollador" (esquelet
 ### 5.2 Planilla de trazabilidad
 | RU | RF | HU | Módulo | Test |
 |---|---|---|---|---|
-| RU-01 | RF-01, RF-02 | HU-01 | `:adb` AdbConnector, `:app` Conexión | ConnectorTest |
+| RU-01 | RF-01, RF-02, RF-19 | HU-01, HU-20 | `:adb` AdbConnector, `:core` descubrimiento, `:app` Conexión | ConnectorTest, SaludoAdbTest, SubredTest |
 | RU-02 | RF-03 | HU-02 | `:core` diagnostico | FichaTest |
 | RU-03 | RF-04, RF-08 | HU-03, HU-06 | `:core` respaldo, acciones/journal | RespaldoTest, JournalTest |
 | RU-04 | RF-05, RF-06, RF-10, RF-16 | HU-04, HU-05, HU-08, HU-14 | `:core` catalogo, acciones, riesgo | CatalogoTest, EjecutorTest, RiesgoTest |
