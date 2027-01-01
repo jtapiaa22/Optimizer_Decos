@@ -11,6 +11,7 @@ apps de sistema) y solo PC (no cumple "sin PC").
 Por qué: la app la van a usar otros técnicos; todo tiene que poder deshacerse desde el celular. Descartado por ahora: borrar de
 `/system` con `adb root` (más potente, pero irreversible sin respaldo del firmware y solo anda en algunos userdebug).
 Consecuencia conocida: agentes que se reinstalan (sysplugin, hiRMService) pueden volver; se documenta en el motivo del catálogo.
+**Revisada por D-15:** contra los agentes de `/system` lo reversible no alcanza.
 
 **D-03 · Claude recomienda, nunca ejecuta** (2027-01-01)
 Por qué: un error de la IA en un deco ajeno no se puede permitir. Sus respuestas pasan por `sanear()` (descarta críticos) y solo
@@ -76,6 +77,17 @@ Descartado por ahora: mDNS (`_adb-tls-connect._tcp`, solo Android 11+ con depura
 `tools/capturar-fixtures.py` está en Python, fuera del stack de la app: es una herramienta de la PC para capturar y sanear
 fixtures, no se empaqueta ni la usa Gradle. Se corre con `python -I`. Descartado: hacerla en Kotlin (más lenta de iterar para
 un script de texto).
+
+**D-15 · Agentes persistentes: sin root en el MVP, root en modo avanzado** (2027-01-01; revisa D-02)
+Por qué: lo documentado en las cajas muestra que desactivar no alcanza. La D9 PRO reactivaba el launcher de fábrica, `hiRMService`
+volvía a poner sysplugin/tvh y una actualización viva en `/data/app` reinstala todo al arrancar. Decisión del autor: "por más
+peligroso que sea, hay que saber atacarlos". Entra al MVP lo que no necesita root (HU-21 reiniciar y ver qué volvió, HU-22 orden
+documentado + accesibilidad + `/data/app`). Borrar de `/system` pasa de Won't a Should (HU-23): solo en modo avanzado, con
+respaldo completo en el celular y `adb unroot` garantizado. Sigue siendo Won't `disable-verity`: toca el arranque y una caja
+puede no volver a encender.
+- **Paquetes Desconocidos:** los de `/system` no se pueden seleccionar salvo en modo avanzado; los instalados por el usuario sí
+  (HU-04 CA5-6). Por qué: los agentes viven en `/system` con nombres nuevos y hay que poder atacarlos, pero sin que un técnico
+  apague por error un servicio del sistema que el catálogo todavía no conoce.
 
 ## Retrospectivas
 (Se agregan al cerrar cada sprint: ¿qué salió bien?, ¿qué falló?, ¿qué regla nueva va a AGENTS.md?)
