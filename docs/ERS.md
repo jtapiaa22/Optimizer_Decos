@@ -257,7 +257,7 @@ Como técnico, quiero escanear las apps del deco y verlas clasificadas, para sab
 - CA4: Dado un deco con 300 paquetes, cuando escaneo, entonces la lista completa aparece en ≤ 30 s.
 - CA5: Dado un paquete Desconocido de `/system`, entonces aparece sin casilla y con "Activá el modo avanzado para seleccionarlo"; con el modo avanzado activo se puede seleccionar.
 - CA6: Dado un paquete Desconocido instalado por el usuario (`/data/app`), entonces se puede seleccionar siempre.
-- Detalles: RNF-06, RNF-14.
+- Detalles: RNF-06, RNF-14. Incluye el modo avanzado de RF-20 (interruptor con confirmación; lo de root es HU-23). Criterios en D-23.
 
 **HU-05 · Aplicar limpieza reversible** (Ref. RU-04) · E3 · Técnico
 Como técnico, quiero aplicar la limpieza a las apps que elijo con un botón, para no escribir comandos.
@@ -360,7 +360,7 @@ sprint 3). HU-10/HU-11 dependen de HU-09. Las cosas de "desarrollador" (esquelet
 | RU-01 | RF-01, RF-02, RF-19 | HU-01, HU-20 | `:adb` AdbConnector, `:core` descubrimiento, `:core` diagnostico, `:app` Conexión | SaludoAdbTest, SubredTest, SocketDescubridorTest, InicioTest, RecientesTest, IdentidadTest |
 | RU-02 | RF-03 | HU-02 | `:core` diagnostico, `:app` Ficha | FichaTest, FichaTextosTest, InicioTest |
 | RU-03 | RF-04, RF-08 | HU-03, HU-06 | `:core` respaldo, acciones/journal; `:app` RespaldoArchivos, Inicio | RespaldosTest, RespaldoArchivosTest, InicioTest, JournalTest |
-| RU-04 | RF-05, RF-06, RF-10, RF-16 | HU-04, HU-05, HU-08, HU-14 | `:core` catalogo, acciones, riesgo | CatalogoTest, EjecutorTest, RiesgoTest |
+| RU-04 | RF-05, RF-06, RF-10, RF-16 | HU-04, HU-05, HU-08, HU-14 | `:core` catalogo, acciones, riesgo; `:app` Escaneo, PantallaApps | CatalogoTest, EscaneoTest, EjecutorTest, RiesgoTest |
 | RU-05 | RF-09, RF-10, RF-13 | HU-07, HU-08, HU-11 | `:core` red, riesgo; `:app` asistente | ProcNetTcpTest, RedTest |
 | RU-06 | RF-11, RF-12, RF-13 | HU-09, HU-10, HU-11 | `:core` asistente (prompt), `:app` ClaudeAsistente | PromptTest, RecomendacionTest |
 | RU-07 | RF-14 | HU-12 | `:core` instalador, `:adb` | LauncherInstallTest |

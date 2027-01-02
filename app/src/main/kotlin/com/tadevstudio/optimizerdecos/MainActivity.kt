@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tadevstudio.optimizerdecos.acercade.AcercaDe
 import com.tadevstudio.optimizerdecos.acercade.PantallaAcercaDe
+import com.tadevstudio.optimizerdecos.apps.PantallaApps
 import com.tadevstudio.optimizerdecos.inicio.Inicio
 import com.tadevstudio.optimizerdecos.inicio.InicioViewModel
 import com.tadevstudio.optimizerdecos.inicio.advertenciasFicha
@@ -55,14 +56,33 @@ class MainActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize()) {
                     var acercaDe by rememberSaveable { mutableStateOf(false) }
                     var verRespaldo by rememberSaveable { mutableStateOf(false) }
+                    var verApps by rememberSaveable { mutableStateOf(false) }
                     val vm: InicioViewModel = viewModel()
                     val conexion by vm.inicio.estadoConexion.collectAsStateWithLifecycle()
                     val respaldo = conexion.respaldo
+                    val escaneo by vm.escaneo.estadoEscaneo.collectAsStateWithLifecycle()
                     when {
                         acercaDe -> PantallaAcercaDe(alVolver = { acercaDe = false })
                         verRespaldo && respaldo != null ->
                             PantallaRespaldo(respaldo, conexion.respaldoReutilizado, vm.respaldos, alVolver = { verRespaldo = false })
-                        else -> PantallaInicio(alAcercaDe = { acercaDe = true }, alVerRespaldo = { verRespaldo = true }, vm = vm)
+                        verApps && conexion.conectado != null ->
+                            PantallaApps(
+                                escaneo,
+                                alEscanear = vm::escanear,
+                                alAlternar = vm.escaneo::alternar,
+                                alModoAvanzado = vm.escaneo::modoAvanzado,
+                                alVolver = { verApps = false },
+                            )
+                        else ->
+                            PantallaInicio(
+                                alAcercaDe = { acercaDe = true },
+                                alVerRespaldo = { verRespaldo = true },
+                                alEscanear = {
+                                    verApps = true
+                                    if (escaneo.apps.isEmpty()) vm.escanear()
+                                },
+                                vm = vm,
+                            )
                     }
                 }
             }
@@ -75,6 +95,7 @@ class MainActivity : ComponentActivity() {
 private fun PantallaInicio(
     alAcercaDe: () -> Unit,
     alVerRespaldo: () -> Unit,
+    alEscanear: () -> Unit,
     vm: InicioViewModel,
 ) {
     val busqueda by vm.inicio.estadoBusqueda.collectAsStateWithLifecycle()
@@ -117,6 +138,8 @@ private fun PantallaInicio(
                         conexion.avisoRespaldo != null -> Text(conexion.avisoRespaldo!!, color = MaterialTheme.colorScheme.error)
                         ficha != null -> Text("Respaldando el deco…", style = MaterialTheme.typography.bodySmall)
                     }
+                    // HU-04 (RNF-08): escanear está a un toque de la tarjeta del deco.
+                    if (ficha != null) Button(onClick = alEscanear) { Text("Escanear apps") }
                     OutlinedButton(onClick = vm.inicio::desconectar) { Text("Desconectar") }
                 }
             }

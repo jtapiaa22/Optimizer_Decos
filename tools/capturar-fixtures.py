@@ -4,13 +4,16 @@ Captura salidas reales de un deco (solo comandos de LECTURA) y las guarda sanead
 para usarlas en los tests de :core. También sanea respaldos viejos (tv-backup-*).
 
 Uso:
-  python -I tools/capturar-fixtures.py capturar <ip:puerto> <nombre> [--adb <ruta adb>]
+  python -I tools/capturar-fixtures.py capturar <ip:puerto> <nombre> [--adb <ruta adb>] [--solo a.txt,b.txt]
   python -I tools/capturar-fixtures.py sanear <carpeta-respaldo> <nombre>
 
 Qué se tacha (RNF-04): números de serie, MAC, IPs privadas (se reemplazan por 192.168.0.x), SSID, nombres de
 Bluetooth, android_id, ID del chip, DNS/gateway y cuentas. Las apps de terceros que no están en el catálogo se quitan de
 todos los archivos: dicen qué usa el cliente (cámaras, servicios), no sirven para probar nada. Revisá igual el resultado
 antes de commitear.
+
+--solo captura y escribe solo esos archivos (para sumar uno a un fixture sin pisar los demás). Igual lee
+`pm list packages -3` para saber qué apps del cliente quitar.
 """
 
 import json
@@ -29,6 +32,8 @@ COMANDOS = {
     "packages-3.txt": "pm list packages -3",
     "packages-U.txt": "pm list packages -U",
     "packages-i.txt": "pm list packages -i",
+    "packages-s.txt": "pm list packages -s",
+    "dumpsys-packages.txt": "dumpsys package packages",
     "zoneinfo.txt": "cat /proc/zoneinfo",
     "meminfo.txt": "cat /proc/meminfo",
     "net-tcp.txt": "cat /proc/net/tcp",
@@ -96,6 +101,9 @@ def sanear(nombre, texto):
     texto = texto.replace("﻿", "").replace("\r\n", "\n")
     if nombre.startswith("net-tcp"):
         return sanear_tcp(texto)
+    if nombre.startswith("dumpsys"):
+        # Sin tachar por clave: los permisos (GET_ACCOUNTS, READ_PHONE_STATE…) no son datos privados. Sí MAC e IPs.
+        return IP_PRIVADA.sub("192.168.0.1", MAC.sub("00:00:00:00:00:00", texto))
     lineas = []
     for l in texto.split("\n"):
         clave = l.split("]:")[0] if l.startswith("[") else l.split("=")[0]
@@ -130,6 +138,8 @@ def quitar_apps_del_cliente(archivos):
     for nombre, texto in archivos.items():
         if nombre.startswith("packages-"):
             texto = "\n".join(l for l in texto.split("\n") if not patron.search(l))
+        elif nombre.startswith("dumpsys"):
+            texto = quitar_bloques(texto, patron)
         elif nombre == "accesibilidad.txt":
             texto = ":".join(s for s in texto.strip().split(":") if s and not patron.search(s)) + "\n"
         limpio[nombre] = texto
@@ -137,8 +147,29 @@ def quitar_apps_del_cliente(archivos):
     return limpio
 
 
-def guardar(nombre_fixture, archivos):
+BLOQUE = re.compile(r"^  Package \[([^\]]+)\]")
+
+
+def quitar_bloques(texto, patron):
+    """dumpsys package: saca el bloque "  Package [x]" de cada app quitada y cualquier otra línea que la nombre."""
+    salida, saltando = [], False
+    for l in texto.split("\n"):
+        m = BLOQUE.match(l)
+        if m:
+            saltando = bool(patron.fullmatch(m.group(1)))
+        elif saltando and (l.startswith("   ") or not l.strip()):
+            continue
+        else:
+            saltando = False
+        if not saltando and not patron.search(l):
+            salida.append(l)
+    return "\n".join(salida)
+
+
+def guardar(nombre_fixture, archivos, solo=None):
     archivos = quitar_apps_del_cliente(archivos)
+    if solo:
+        archivos = {k: v for k, v in archivos.items() if k in solo}
     destino = os.path.join(RAIZ, "fixtures", nombre_fixture)
     os.makedirs(destino, exist_ok=True)
     for nombre, texto in archivos.items():
@@ -147,12 +178,14 @@ def guardar(nombre_fixture, archivos):
     print(f"{len(archivos)} archivos en {destino}")
 
 
-def capturar(destino_adb, nombre, adb):
+def capturar(destino_adb, nombre, adb, solo=None):
     archivos = {}
     for archivo, cmd in COMANDOS.items():
+        if solo and archivo not in solo and archivo != "packages-3.txt":
+            continue
         r = subprocess.run([adb, "-s", destino_adb, "shell", cmd], capture_output=True, text=True, encoding="utf-8", errors="replace")
         archivos[archivo] = r.stdout if r.returncode == 0 else f"# exit {r.returncode}\n{r.stdout}{r.stderr}"
-    guardar(nombre, archivos)
+    guardar(nombre, archivos, solo)
 
 
 def sanear_respaldo(carpeta, nombre):
@@ -168,7 +201,8 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     adb = a[a.index("--adb") + 1] if "--adb" in a else "adb"
     if len(a) >= 3 and a[0] == "capturar":
-        capturar(a[1], a[2], adb)
+        solo = set(a[a.index("--solo") + 1].split(",")) if "--solo" in a else None
+        capturar(a[1], a[2], adb, solo)
     elif len(a) >= 3 and a[0] == "sanear":
         sanear_respaldo(a[1], a[2])
     else:

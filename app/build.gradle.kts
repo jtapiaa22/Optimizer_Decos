@@ -46,7 +46,16 @@ android {
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    // HU-04 (D-08): la copia del catálogo que viaja en el APK sale siempre de catalogo/catalogo.json.
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/catalogo"))
 }
+
+val copiarCatalogo =
+    tasks.register<Sync>("copiarCatalogo") {
+        from(rootProject.file("catalogo/catalogo.json"))
+        into(layout.buildDirectory.dir("generated/catalogo"))
+    }
+tasks.named("preBuild") { dependsOn(copiarCatalogo) }
 
 dependencies {
     implementation(project(":core"))

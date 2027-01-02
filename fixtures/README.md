@@ -7,7 +7,7 @@ datos de la casa del cliente. `FixturesPrivacidadTest` falla si se cuela algo.
 
 | Carpeta | Origen | Qué sirve para probar |
 |---|---|---|
-| `tb009ka-hisilicon/` | Captura en vivo 2027-01-01 (deco ya optimizado) | Versión falsa (dice 12.1, SDK 28), RAM por zoneinfo (262144 páginas = 1024 MB), HOME, paquetes desactivados, `hiRMService` en accesibilidad, ADB en 3222 por tcp6, un LISTEN root en 40000 |
+| `tb009ka-hisilicon/` | Captura en vivo 2027-01-01 (deco ya optimizado) | Versión falsa (dice 12.1, SDK 28), RAM por zoneinfo (262144 páginas = 1024 MB), HOME, paquetes desactivados, `hiRMService` en accesibilidad, ADB en 3222 por tcp6, un LISTEN root en 40000. `dumpsys-packages.txt` y `packages-s.txt` sumados en HU-04 (versión, fechas, permisos) |
 | `d9pro-hisilicon/` | Respaldo `tv-backup-d9pro` (2026-11-17, antes de optimizar) | `getprop` y `pm list packages -f` de la D9 PRO 5G. Ojo: su `ro.product.name` dice `TB009KA` (misma familia de hardware rebrandeada, ver `devices/tb009ka-hisilicon`); las apps del fabricante se llaman `com.hisilicon.*` y no `com.hivendor.*` |
 | `flowbox-f1-amlogic/` | Captura en vivo 2027-01-01 (Flow de SkyworthDigital, Amlogic, Android 12 / SDK 31) | Un Android TV **honesto**: versión y RAM verdaderas (`MemTotal` 1938 MB contra 2048 MB en `zoneinfo`), `ro.adb.secure=1`, HOME con el JGX Launcher y `FallbackHome`, paquetes de sistema de Flow y Skyworth |
 | `sintetico-mbox-rk322x/` | **Sintético**, armado con los datos de `devices/mbox-rk322x/README.md` | Datos falseados: declara 14.0 con SDK 25 y `MemTotal` de 8 GB contra ~1 GB en `zoneinfo`; `ro.adb.secure=0`. Solo `getprop`, `meminfo`, `zoneinfo` y `wm` |
