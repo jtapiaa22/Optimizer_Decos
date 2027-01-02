@@ -9,6 +9,7 @@ import com.tadevstudio.optimizerdecos.core.descubrimiento.Descubridor
 import com.tadevstudio.optimizerdecos.core.descubrimiento.RespuestaAdb
 import com.tadevstudio.optimizerdecos.core.descubrimiento.Subred
 import com.tadevstudio.optimizerdecos.core.diagnostico.Diagnostico
+import com.tadevstudio.optimizerdecos.core.diagnostico.FichaDeco
 import com.tadevstudio.optimizerdecos.core.shell.ShellException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -40,6 +41,9 @@ data class EstadoConexion(
     val ocupado: Boolean = false,
     val texto: String = "",
     val conectado: DecoConectado? = null,
+    /** HU-02: se lee después de conectar; null mientras tanto o si no se pudo leer ([avisoFicha]). */
+    val ficha: FichaDeco? = null,
+    val avisoFicha: String? = null,
 )
 
 /** ADB con TLS (depuración inalámbrica de Android 11+) necesita emparejar, y eso es Could: se muestra pero no se toca. */
@@ -143,6 +147,7 @@ class Inicio(
                     onSuccess = { abrir(it, host, puerto) },
                     onFailure = { EstadoConexion(texto = mensajeDeError(it, host, puerto)) },
                 )
+            leerFicha()
         }
     }
 
@@ -170,6 +175,19 @@ class Inicio(
             EstadoConexion(texto = "Se cortó la conexión con $host:$puerto apenas conectó. Volvé a intentar.")
         }
 
+    /** HU-02: la ficha real, con la sesión recién abierta. Si en el medio se desconectó o cambió el deco, se descarta. */
+    private suspend fun leerFicha() {
+        val s = sesion ?: return
+        val leida =
+            try {
+                Diagnostico.leerFicha(s)
+            } catch (e: ShellException) {
+                null
+            }
+        if (sesion !== s) return
+        conexion.update { if (leida != null) it.copy(ficha = leida) else it.copy(avisoFicha = SIN_FICHA) }
+    }
+
     fun desconectar() {
         cerrarSesion()
         conexion.value = EstadoConexion(texto = "Desconectado.")
@@ -184,6 +202,7 @@ class Inicio(
     }
 
     companion object {
+        const val SIN_FICHA = "No se pudo leer la ficha del deco (el deco no respondió a getprop o se cortó la conexión)."
         const val SIN_WIFI = "Conectate a un Wi‑Fi para buscar decos: sin Wi‑Fi no hay red local donde buscar."
         const val NINGUNO = "No se encontraron decos. Revisá que tengan la depuración ADB activada o ingresá IP y puerto a mano."
         const val AUTORIZAR =

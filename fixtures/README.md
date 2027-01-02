@@ -10,10 +10,9 @@ datos de la casa del cliente. `FixturesPrivacidadTest` falla si se cuela algo.
 | `tb009ka-hisilicon/` | Captura en vivo 2027-01-01 (deco ya optimizado) | Versión falsa (dice 12.1, SDK 28), RAM por zoneinfo (262144 páginas = 1024 MB), HOME, paquetes desactivados, `hiRMService` en accesibilidad, ADB en 3222 por tcp6, un LISTEN root en 40000 |
 | `d9pro-hisilicon/` | Respaldo `tv-backup-d9pro` (2026-11-17, antes de optimizar) | `getprop` y `pm list packages -f` de la D9 PRO 5G. Ojo: su `ro.product.name` dice `TB009KA` (misma familia de hardware rebrandeada, ver `devices/tb009ka-hisilicon`); las apps del fabricante se llaman `com.hisilicon.*` y no `com.hivendor.*` |
 | `flowbox-f1-amlogic/` | Captura en vivo 2027-01-01 (Flow de SkyworthDigital, Amlogic, Android 12 / SDK 31) | Un Android TV **honesto**: versión y RAM verdaderas (`MemTotal` 1938 MB contra 2048 MB en `zoneinfo`), `ro.adb.secure=1`, HOME con el JGX Launcher y `FallbackHome`, paquetes de sistema de Flow y Skyworth |
+| `sintetico-mbox-rk322x/` | **Sintético**, armado con los datos de `devices/mbox-rk322x/README.md` | Datos falseados: declara 14.0 con SDK 25 y `MemTotal` de 8 GB contra ~1 GB en `zoneinfo`; `ro.adb.secure=0`. Solo `getprop`, `meminfo`, `zoneinfo` y `wm` |
 | `sintetico-tvbox3-infeccion/` | **Sintético**, armado con los datos de `devices/tvbox-3-rk322x/README.md` | Patrón de `com.core.rss`: 6 conexiones permanentes de un uid a puertos 142–180; ADB (5555) y Play Services (443) como conexiones normales |
 
-**Faltan (pendiente de HU-02):** un deco con la RAM falseada (`MemTotal` de 8 GB contra ~1 GB en `zoneinfo`, como la MBOX) y uno que
-declare Android 14 con SDK 25. No hay respaldo de la MBOX: se capturan cuando haya una caja así a mano, o HU-02 arma un caso
-sintético a partir de `devices/mbox-rk322x/README.md`.
+La MBOX real no tiene respaldo: si aparece una caja así, se captura y reemplaza al sintético.
 
 Agregar una caja: `python -I tools/capturar-fixtures.py capturar <ip:puerto> <modelo-chip> --adb <ruta adb>` y revisar el diff.

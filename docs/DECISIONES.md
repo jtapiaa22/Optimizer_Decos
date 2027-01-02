@@ -140,6 +140,22 @@ catálogo, y `FixturesPrivacidadTest` falla si queda alguna. Quedan las que inst
 los malware conocidos, que sí se usan. **Lo que ya se subió en la rama del #47 queda en el historial de GitHub**: solo lo borra el
 soporte de GitHub. Descartado: dejarlas tachadas (el nombre del paquete es el dato).
 
+**D-20 · Cuándo la ficha marca algo como falso, y qué muestra si no pudo leerlo** (2027-01-01, HU-02)
+- **Versión:** la declarada (`ro.build.version.release`) tiene que ser la del SDK real o empezar con ella: "7.1.2" con SDK 25
+  está bien; "12.1" con SDK 28 (TB009KA) o "14.0" con SDK 25 (MBOX) es falsa. Valen las formas cortas: "7" para el 7.0 (SDK 24),
+  "12" o "12L" para el 12L (SDK 32). Un SDK fuera de la tabla no se marca.
+- **RAM:** `/proc/zoneinfo` suma páginas de 4 KB (así en todas las cajas documentadas). El kernel reserva memoria, así que en un
+  deco honesto `MemTotal` es algo menor (Flow: 1937 de 2048 MB; TB009KA: 1024 de 1024). Se marca falsa si `MemTotal` la supera
+  en más de un 25 % (MBOX: 7983 contra 1024 MB).
+- **ADB:** solo `ro.adb.secure=1` cuenta como seguro; vacío (TB009KA) o `0` (MBOX) muestra la advertencia.
+- **Lo declarado se muestra siempre** (RF-03), y al lado se marca si es falso.
+- **No se inventan datos** (revisión del #47): sin `getprop` no hay ficha (`leerFicha` lanza y la app dice "No se pudo leer la
+  ficha"), porque con las propiedades vacías saldría un ADB "abierto" y un "SDK 0". Si falla otro comando, su dato queda en 0 o
+  vacío y la ficha dice "no se pudo leer". Sin `cmd package` (SDK < 24), la lista de launchers queda vacía y la ficha lo dice.
+- `FallbackHome` se muestra aparte, como respaldo del sistema: no es un launcher (HU-12 lo trata aparte).
+Descartado: comparar `MemTotal` con tamaños "de fábrica" (1, 2, 4 GB), porque la reserva del kernel varía por caja; y hacer
+nulos los campos de `FichaDeco` (cambiaba el contrato; el 0 alcanza porque nunca es un valor real).
+
 ## Retrospectivas
 (Se agregan al cerrar cada sprint: ¿qué salió bien?, ¿qué falló?, ¿qué regla nueva va a AGENTS.md?)
 

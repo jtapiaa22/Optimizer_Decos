@@ -6,6 +6,7 @@ import com.tadevstudio.optimizerdecos.core.descubrimiento.DecoEncontrado
 import com.tadevstudio.optimizerdecos.core.descubrimiento.Descubridor
 import com.tadevstudio.optimizerdecos.core.descubrimiento.RespuestaAdb
 import com.tadevstudio.optimizerdecos.core.descubrimiento.Subred
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -157,6 +158,40 @@ class InicioTest {
             i.desconectar()
             assertTrue(connector.sesiones.single().cerrada)
             assertNull(i.estadoConexion.value.conectado)
+        }
+
+    @Test
+    fun `HU-02 al conectar se lee la ficha real del deco`() =
+        runBlocking {
+            val i = inicio(ConnectorGuionado())
+            i.tocar(tb009ka)!!.join()
+            val ficha = i.estadoConexion.value.ficha!!
+            assertEquals(28, ficha.sdkReal)
+            assertTrue(ficha.versionDeclaradaFalsa)
+        }
+
+    @Test
+    fun `HU-02 si el deco no devuelve getprop se avisa que no hay ficha`() =
+        runBlocking {
+            val i = inicio(ConnectorGuionado().apply { sinGetprop = true })
+            i.tocar(tb009ka)!!.join()
+            assertEquals(null, i.estadoConexion.value.ficha)
+            assertEquals(Inicio.SIN_FICHA, i.estadoConexion.value.avisoFicha)
+            assertTrue(i.estadoConexion.value.conectado != null, "sigue conectado: solo falta la ficha")
+        }
+
+    @Test
+    fun `HU-02 si se desconecta mientras se lee la ficha, la ficha se descarta`() =
+        runBlocking {
+            val connector = ConnectorGuionado().apply { getpropLento = CompletableDeferred() }
+            val i = inicio(connector)
+            val conexion = i.tocar(tb009ka)!!
+            while (i.estadoConexion.value.conectado == null) delay(5)
+            i.desconectar()
+            connector.getpropLento!!.complete(Unit)
+            conexion.join()
+            assertEquals(null, i.estadoConexion.value.ficha)
+            assertEquals("Desconectado.", i.estadoConexion.value.texto)
         }
 
     @Test

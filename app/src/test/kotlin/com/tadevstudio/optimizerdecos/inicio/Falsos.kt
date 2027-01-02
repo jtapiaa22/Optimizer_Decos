@@ -7,6 +7,7 @@ import com.tadevstudio.optimizerdecos.core.descubrimiento.DecoEncontrado
 import com.tadevstudio.optimizerdecos.core.descubrimiento.Descubridor
 import com.tadevstudio.optimizerdecos.core.descubrimiento.Subred
 import com.tadevstudio.optimizerdecos.core.shell.ShellResult
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import java.io.File
@@ -25,6 +26,8 @@ class DescubridorFijo(
 class SesionFalsa(
     override val host: String,
     override val port: Int,
+    private val sinGetprop: Boolean = false,
+    private val getpropLento: CompletableDeferred<Unit>? = null,
 ) : AdbSession {
     var cerrada = false
 
@@ -35,6 +38,14 @@ class SesionFalsa(
         when (cmd) {
             "getprop ro.product.model" -> ShellResult(0, "TB009KA\n", "")
             "getprop ro.product.manufacturer" -> ShellResult(0, "Hivendor\n", "")
+            "getprop" -> {
+                getpropLento?.await()
+                if (sinGetprop) {
+                    ShellResult(1, "", "inaccesible")
+                } else {
+                    ShellResult(0, "[ro.product.model]: [TB009KA]\n[ro.build.version.sdk]: [28]\n[ro.build.version.release]: [12.1]\n", "")
+                }
+            }
             else -> ShellResult(1, "", "no esperado: $cmd")
         }
 
@@ -54,6 +65,8 @@ class ConnectorGuionado(
 ) : AdbConnector {
     val llamadas = mutableListOf<Pair<String, Int>>()
     val sesiones = mutableListOf<SesionFalsa>()
+    var sinGetprop = false
+    var getpropLento: CompletableDeferred<Unit>? = null
 
     override suspend fun connect(
         host: String,
@@ -62,7 +75,13 @@ class ConnectorGuionado(
     ): Result<AdbSession> {
         llamadas += host to port
         val e = respuestas.getOrNull(llamadas.size - 1) ?: respuestas.lastOrNull().takeIf { llamadas.size > respuestas.size }
-        return if (e != null) Result.failure(e) else Result.success(SesionFalsa(host, port).also { sesiones += it })
+        return if (e !=
+            null
+        ) {
+            Result.failure(e)
+        } else {
+            Result.success(SesionFalsa(host, port, sinGetprop, getpropLento).also { sesiones += it })
+        }
     }
 }
 
