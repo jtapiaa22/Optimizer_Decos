@@ -124,21 +124,28 @@ sealed class Accion { abstract val paquete: String
     data class Suspender(override val paquete: String) : Accion()             // pm suspend + appops RUN_ANY_IN_BACKGROUND ignore
     data class Dessuspender(override val paquete: String) : Accion()          // pm unsuspend + appops ... allow
 }
-fun Accion.comandos(): List<String>
+fun Accion.comandos(): List<String>        // lanza IllegalArgumentException si el nombre no pasa ^[a-zA-Z0-9_.]+$
 fun Accion.inversa(): Accion
+fun accionPara(app: AppClasificada): Accion?  // la del catálogo; PREGUNTAR y DESCONOCIDO -> Desactivar; CRITICO -> null (#55)
 data class EntradaJournal(val id: Long, val fingerprint: String, val accion: Accion, val inversa: Accion,
                           val estado: EstadoAccion, val salida: String, val fecha: java.time.Instant)
 enum class EstadoAccion { PENDIENTE, OK, FALLO, RECHAZADA_PROTEGIDO, REEMPLAZADA_POR_SUSPENDER }
 interface Journal { fun registrar(e: EntradaJournal): Long; fun actualizar(id: Long, estado: EstadoAccion, salida: String)
                     fun deDeco(fingerprint: String): List<EntradaJournal> }
 class Ejecutor(private val catalogo: Catalogo, private val journal: Journal, private val respaldos: RespaldoStore) {
-    /** Registra PENDIENTE con su inversa ANTES de ejecutar. Rechaza CRITICO. Exige respaldo. Si el deco responde
-     *  "is in whitelist", reemplaza por Suspender. Emite un estado por acción. */
+    /** Registra PENDIENTE con su inversa ANTES de ejecutar. Rechaza CRITICO. Exige respaldo (lo busca por fingerprint y
+     *  `getprop ro.serialno`, como HU-03). Si el deco responde "is in whitelist", reemplaza por Suspender. Emite cada
+     *  entrada PENDIENTE al empezar y con su estado final; si se corta la conexión, la que estaba en curso queda PENDIENTE. */
     fun aplicar(shell: DeviceShell, ficha: FichaDeco, acciones: List<Accion>): kotlinx.coroutines.flow.Flow<EntradaJournal>
     fun deshacer(shell: DeviceShell, ficha: FichaDeco, ids: List<Long>): kotlinx.coroutines.flow.Flow<EntradaJournal>
 }
 class SinRespaldo : Exception("No hay respaldo de este deco")
+object FormatoJournal {   // D-24: líneas JSON que solo se agregan; una cortada se saltea
+    fun registro(e: EntradaJournal): String; fun cambio(id: Long, estado: EstadoAccion, salida: String): String
+    fun reconstruir(lineas: Sequence<String>): List<EntradaJournal>
+}
 ```
+`deshacer` llega con HU-06.
 
 ## §8 Asistente IA (`:core` define, `:app` implementa)
 ```kotlin

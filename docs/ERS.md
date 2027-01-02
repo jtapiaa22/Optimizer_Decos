@@ -266,7 +266,7 @@ Como técnico, quiero aplicar la limpieza a las apps que elijo con un botón, pa
 - CA3: Dada una app protegida por whitelist ("is in whitelist"), cuando confirmo, entonces la app aplica `pm suspend` + `RUN_ANY_IN_BACKGROUND ignore` y lo informa.
 - CA4: Dado un lote, las acciones se ejecutan de a una y cada una muestra OK o el error del deco.
 - CA5: Dado un paquete Crítico que llega a la lista por cualquier vía, cuando se intenta aplicar, entonces se rechaza con "Paquete protegido".
-- Detalles: RNF-01, RNF-02, RNF-07, RNF-08.
+- Detalles: RNF-01, RNF-02, RNF-07, RNF-08. Criterios en D-24.
 
 **HU-06 · Deshacer acciones** (Ref. RU-03) · E3 · Técnico
 Como técnico, quiero deshacer una acción o todas las de un deco, para recuperar algo si se rompió.
@@ -359,12 +359,12 @@ sprint 3). HU-10/HU-11 dependen de HU-09. Las cosas de "desarrollador" (esquelet
 |---|---|---|---|---|
 | RU-01 | RF-01, RF-02, RF-19 | HU-01, HU-20 | `:adb` AdbConnector, `:core` descubrimiento, `:core` diagnostico, `:app` Conexión | SaludoAdbTest, SubredTest, SocketDescubridorTest, InicioTest, RecientesTest, IdentidadTest |
 | RU-02 | RF-03 | HU-02 | `:core` diagnostico, `:app` Ficha | FichaTest, FichaTextosTest, InicioTest |
-| RU-03 | RF-04, RF-08 | HU-03, HU-06 | `:core` respaldo, acciones/journal; `:app` RespaldoArchivos, Inicio | RespaldosTest, RespaldoArchivosTest, InicioTest, JournalTest |
-| RU-04 | RF-05, RF-06, RF-10, RF-16 | HU-04, HU-05, HU-08, HU-14 | `:core` catalogo, acciones, riesgo; `:app` Escaneo, PantallaApps | CatalogoTest, EscaneoTest, EjecutorTest, RiesgoTest |
+| RU-03 | RF-04, RF-08 | HU-03, HU-06 | `:core` respaldo, acciones/journal; `:app` RespaldoArchivos, Inicio | RespaldosTest, RespaldoArchivosTest, InicioTest, EjecutorTest, JournalArchivoTest |
+| RU-04 | RF-05, RF-06, RF-10, RF-16 | HU-04, HU-05, HU-08, HU-14 | `:core` catalogo, acciones, riesgo; `:app` Escaneo, Limpieza, PantallaApps | CatalogoTest, EscaneoTest, EjecutorTest, LimpiezaTest, RiesgoTest |
 | RU-05 | RF-09, RF-10, RF-13 | HU-07, HU-08, HU-11 | `:core` red, riesgo; `:app` asistente | ProcNetTcpTest, RedTest |
 | RU-06 | RF-11, RF-12, RF-13 | HU-09, HU-10, HU-11 | `:core` asistente (prompt), `:app` ClaudeAsistente | PromptTest, RecomendacionTest |
 | RU-07 | RF-14 | HU-12 | `:core` instalador, `:adb` | LauncherInstallTest |
 | RU-08 | RF-15 | HU-13 | `:core` instalador | ReleaseTest |
-| RU-09 | RF-07, RF-17 | HU-05 CA5, HU-15 | `:core` acciones | EjecutorTest |
+| RU-09 | RF-07, RF-17 | HU-05 CA5, HU-15 | `:core` acciones | EjecutorTest, LimpiezaTest |
 | RU-11 | RF-20, RF-21, RF-22, RF-23 | HU-04 CA5-6, HU-21, HU-22, HU-23 | `:core` acciones, red, agentes | EjecutorTest, VerificacionTest, AgentesTest, RootTest |
 | RU-10 | RF-18 | HU-19 | `:app` AcercaDe | AcercaDeTest |

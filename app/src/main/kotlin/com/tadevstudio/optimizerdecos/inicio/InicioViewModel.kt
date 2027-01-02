@@ -7,7 +7,10 @@ import androidx.lifecycle.viewModelScope
 import com.tadevstudio.optimizerdecos.adb.DadbConnector
 import com.tadevstudio.optimizerdecos.adb.SocketDescubridor
 import com.tadevstudio.optimizerdecos.apps.Escaneo
+import com.tadevstudio.optimizerdecos.apps.Limpieza
+import com.tadevstudio.optimizerdecos.core.acciones.Ejecutor
 import com.tadevstudio.optimizerdecos.core.catalogo.Catalogo
+import com.tadevstudio.optimizerdecos.journal.JournalArchivo
 import com.tadevstudio.optimizerdecos.respaldo.RespaldoArchivos
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -32,12 +35,17 @@ class InicioViewModel(
 
     /** HU-04: el catálogo que viaja en el APK (assets/catalogo.json), leído una sola vez. */
     private var catalogo: Catalogo? = null
-    val escaneo =
-        Escaneo(viewModelScope, catalogo = {
-            catalogo ?: withContext(Dispatchers.IO) {
-                app.assets.open("catalogo.json").use { Catalogo.desdeJson(it.reader().readText()) }
-            }.also { catalogo = it }
-        })
+
+    private suspend fun catalogo(): Catalogo =
+        catalogo ?: withContext(Dispatchers.IO) {
+            getApplication<Application>().assets.open("catalogo.json").use { Catalogo.desdeJson(it.reader().readText()) }
+        }.also { catalogo = it }
+
+    val escaneo = Escaneo(viewModelScope, catalogo = ::catalogo)
+
+    /** HU-05: el journal vive en el celular, fuera del respaldo de Google (allowBackup=false). */
+    private val journal = JournalArchivo(File(app.filesDir, "journal.jsonl"))
+    val limpieza = Limpieza(viewModelScope, ejecutor = { Ejecutor(catalogo(), journal, respaldos) })
 
     init {
         // HU-04: el escaneo y el modo avanzado son del deco conectado; al desconectar o cambiar de deco se borran (D-23).
@@ -48,7 +56,10 @@ class InicioViewModel(
                         "${d.host}:${d.puerto}"
                     }
                 }.distinctUntilChanged()
-                .collect { escaneo.limpiar() }
+                .collect {
+                    escaneo.limpiar()
+                    limpieza.limpiar()
+                }
         }
         // HU-20 CA6: al perder el Wi‑Fi o pasar a otro (onAvailable del nuevo llega antes que onLost del viejo).
         viewModelScope.launch {
@@ -62,6 +73,13 @@ class InicioViewModel(
 
     fun escanear() {
         inicio.sesionAbierta()?.let(escaneo::escanear)
+    }
+
+    /** HU-05: el técnico confirmó el resumen. Al terminar se vuelve a escanear: la lista muestra lo que dice el deco (CA2). */
+    fun aplicar() {
+        val shell = inicio.sesionAbierta() ?: return
+        val ficha = inicio.estadoConexion.value.ficha ?: return
+        limpieza.confirmar(shell, ficha, alTerminar = ::escanear)
     }
 
     fun buscar() {
