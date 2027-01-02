@@ -61,6 +61,7 @@ class MainActivity : ComponentActivity() {
                     val conexion by vm.inicio.estadoConexion.collectAsStateWithLifecycle()
                     val respaldo = conexion.respaldo
                     val escaneo by vm.escaneo.estadoEscaneo.collectAsStateWithLifecycle()
+                    val limpieza by vm.limpieza.estadoLimpieza.collectAsStateWithLifecycle()
                     when {
                         acercaDe -> PantallaAcercaDe(alVolver = { acercaDe = false })
                         verRespaldo && respaldo != null ->
@@ -68,9 +69,14 @@ class MainActivity : ComponentActivity() {
                         verApps && conexion.conectado != null ->
                             PantallaApps(
                                 escaneo,
+                                limpieza,
+                                hayRespaldo = respaldo != null,
                                 alEscanear = vm::escanear,
                                 alAlternar = vm.escaneo::alternar,
                                 alModoAvanzado = vm.escaneo::modoAvanzado,
+                                alPreparar = { vm.limpieza.preparar(escaneo.apps.filter { it.paquete.paquete in escaneo.marcados }) },
+                                alConfirmar = vm::aplicar,
+                                alCancelar = vm.limpieza::cancelar,
                                 alVolver = { verApps = false },
                             )
                         else ->

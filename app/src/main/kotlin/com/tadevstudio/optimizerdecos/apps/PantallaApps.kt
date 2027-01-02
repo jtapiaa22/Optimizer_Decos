@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -35,9 +37,14 @@ import com.tadevstudio.optimizerdecos.core.catalogo.motivoNoSeleccionable
 @Composable
 fun PantallaApps(
     estado: EstadoEscaneo,
+    limpieza: EstadoLimpieza,
+    hayRespaldo: Boolean,
     alEscanear: () -> Unit,
     alAlternar: (String) -> Unit,
     alModoAvanzado: (Boolean) -> Unit,
+    alPreparar: () -> Unit,
+    alConfirmar: () -> Unit,
+    alCancelar: () -> Unit,
     alVolver: () -> Unit,
 ) {
     BackHandler(onBack = alVolver)
@@ -61,6 +68,17 @@ fun PantallaApps(
                 }
                 estado.aviso?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 if (estado.marcados.isNotEmpty()) Text("${estado.marcados.size} marcadas", style = MaterialTheme.typography.labelLarge)
+                // HU-05 (HU-03 CA1): sin respaldo no se habilita aplicar.
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Button(
+                        onClick = alPreparar,
+                        enabled = estado.marcados.isNotEmpty() && hayRespaldo && !limpieza.ejecutando && !estado.escaneando,
+                    ) { Text("Aplicar (${estado.marcados.size})") }
+                    if (limpieza.ejecutando) CircularProgressIndicator(Modifier.size(24.dp))
+                }
+                if (!hayRespaldo) Text("Sin respaldo del deco no se puede aplicar nada.", color = MaterialTheme.colorScheme.error)
+                for (r in limpieza.resultados) Text(lineaResultado(r), style = MaterialTheme.typography.bodySmall)
+                limpieza.aviso?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         }
         var anterior: Categoria? = null
@@ -85,6 +103,26 @@ fun PantallaApps(
                 FilaApp(app, app.paquete.paquete in estado.marcados, estado.modoAvanzado, alAlternar)
             }
         }
+    }
+    limpieza.plan?.let { plan ->
+        // HU-05 CA1: nada se ejecuta hasta confirmar.
+        AlertDialog(
+            onDismissRequest = alCancelar,
+            title = { Text("Aplicar a ${plan.size} apps") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (a in plan) {
+                        Column {
+                            Text(a.paquete, style = MaterialTheme.typography.bodyMedium)
+                            Text(queHace(a), style = MaterialTheme.typography.bodySmall)
+                            Text(comoSeRevierte(a), style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = alConfirmar) { Text("Confirmar") } },
+            dismissButton = { TextButton(onClick = alCancelar) { Text("Cancelar") } },
+        )
     }
     if (confirmar) {
         AlertDialog(

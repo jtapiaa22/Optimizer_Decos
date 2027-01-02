@@ -186,6 +186,20 @@ guardar en almacenamiento compartido (cualquier app leería los ajustes del deco
   a mano que se desactualice.
 Descartado: `dumpsys package <pkg>` por paquete (lento) y guardar el modo avanzado entre sesiones.
 
+**D-24 · Cómo se aplica la limpieza y cómo se guarda el journal** (2027-01-01, HU-05)
+- **Qué acción:** la del catálogo. Preguntar y Desconocido se desactivan: es lo más suave y se revierte con `pm enable`.
+- **Orden de cada acción:** chequeo de Crítico y nombre (rechazo con "Paquete protegido", sin tocar el deco) → registro
+  PENDIENTE con su inversa → comandos de a uno → estado final. El respaldo se exige una vez, antes del lote.
+- **Cuándo falló:** `pm` a veces sale con 0 y escribe el error, así que además del exit se buscan `Error`, `Failure`,
+  `Exception`, `Unknown package` y `not installed`. "is in whitelist" (protección del firmware del Flow) marca la acción como
+  REEMPLAZADA_POR_SUSPENDER y se registra y ejecuta un Suspender aparte, con su propia inversa.
+- **Corte de conexión (RNF-07):** la acción en curso queda PENDIENTE (el deco no confirmó) y las siguientes no se registran.
+  Al reconectar, HU-06 puede verificarla contra `pm list packages -d`.
+- **Journal:** `files/journal.jsonl`, una línea JSON por registro y otra por cambio de estado; solo se agrega, y cada línea se
+  baja al disco (`fsync`) antes de ejecutar el comando. Una línea cortada se saltea y se cierra al abrir.
+- **Después del lote** se vuelve a escanear: la lista muestra "desactivada" porque lo dice el deco, no porque la app lo supone.
+Descartado: una base SQLite (más piezas para lo mismo) y encadenar los comandos de Suspender (AGENTS.md: uno por llamada).
+
 ## Retrospectivas
 (Se agregan al cerrar cada sprint: ¿qué salió bien?, ¿qué falló?, ¿qué regla nueva va a AGENTS.md?)
 
