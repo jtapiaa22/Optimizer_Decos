@@ -1,6 +1,11 @@
 // Copyright (c) 2027 TADevStudio. Todos los derechos reservados.
 package com.tadevstudio.optimizerdecos.core.fixtures
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -8,7 +13,7 @@ import kotlin.test.assertTrue
 class FixturesPrivacidadTest {
     private val mac = Regex("""\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\b""", RegexOption.IGNORE_CASE)
     private val ipPrivada = Regex("""\b(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))(?:\.\d{1,3}){2,3}\b""")
-    private val claveSerie = Regex("""^\[[^\]]*serialno\]: \[(.*)]$""")
+    private val claveSerie = Regex("""^\[[^\]]*(?:serialno|chipid|cpuid|deviceid)\]: \[(.*)]$""")
 
     @Test
     fun `T-03 hay fixtures`() {
@@ -85,6 +90,32 @@ class FixturesPrivacidadTest {
             f.readLines().mapNotNull { claveSerie.find(it)?.groupValues?.get(1) }.forEach { valor ->
                 assertTrue(valor == "REDACTADO" || valor.isEmpty(), "${f.parentFile.name}: serie sin tachar")
             }
+        }
+    }
+
+    /** Las apps de terceros dicen qué usa el cliente (cámaras, servicios): solo quedan las del catálogo (las que instala la optimización y los malware). */
+    @Test
+    fun `T-08 las apps de terceros de los fixtures estan en el catalogo`() {
+        val nombres =
+            Json
+                .parseToJsonElement(File(Fixtures.raiz.parentFile, "catalogo/catalogo.json").readText())
+                .jsonObject
+                .getValue("entradas")
+                .jsonArray
+                .map {
+                    it.jsonObject
+                        .getValue("paquete")
+                        .jsonPrimitive.content
+                }
+        val exactos = nombres.filterNot { it.endsWith("*") }.toSet()
+        val prefijos = nombres.filter { it.endsWith("*") }.map { it.dropLast(1) }
+        for (f in Fixtures.todos().filter { it.name == "packages-3.txt" }) {
+            val fuera =
+                f
+                    .readLines()
+                    .map { it.removePrefix("package:").trim() }
+                    .filter { it.isNotEmpty() && it !in exactos && prefijos.none(it::startsWith) }
+            assertTrue(fuera.isEmpty(), "${f.parentFile.name}: apps del cliente sin quitar: $fuera")
         }
     }
 }

@@ -1,0 +1,69 @@
+2 activities found:
+  Activity #0:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+    ActivityInfo:
+      name=com.jgx.launcher.Launcher
+      packageName=com.jgx.launcher
+      enabled=true exported=true directBootAware=false
+      taskAffinity=com.jgx.launcher targetActivity=null persistableMode=PERSIST_ROOT_ONLY
+      launchMode=2 flags=0x230 privateFlags=0x2 theme=0x0
+      screenOrientation=0 configChanges=0x1ffb softInputMode=0x0
+      lockTaskLaunchMode=LOCK_TASK_LAUNCH_MODE_DEFAULT
+      resizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION
+      ApplicationInfo:
+        packageName=com.jgx.launcher
+        labelRes=0x0 nonLocalizedLabel=JGX Launcher icon=0x0 banner=0x0
+        processName=com.jgx.launcher
+        taskAffinity=com.jgx.launcher
+        uid=10160 flags=0x3088be44 privateFlags=0x8c001000 theme=0x1030007
+        requiresSmallestWidthDp=0 compatibleWidthLimitDp=0 largestWidthLimitDp=0
+        sourceDir=/data/app/~~ql07uU2bJxpJWGcNla5n5A==/com.jgx.launcher-5cciAeqn2iTD-c0bg1gntw==/base.apk
+        seinfo=default:targetSdkVersion=31
+        seinfoUser=:complete
+        dataDir=/data/user/0/com.jgx.launcher
+        deviceProtectedDataDir=/data/user_de/0/com.jgx.launcher
+        credentialProtectedDataDir=/data/user/0/com.jgx.launcher
+        enabled=true minSdkVersion=25 targetSdkVersion=34 versionCode=6 targetSandboxVersion=1
+        supportsRtl=false
+        fullBackupContent=true
+        crossProfile=false
+        HiddenApiEnforcementPolicy=2
+        usesNonSdkApi=false
+        allowsPlaybackCapture=true
+        nativeHeapZeroInitialized=0
+  Activity #1:
+    priority=-1000 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+    ActivityInfo:
+      name=com.android.tv.settings.system.FallbackHome
+      packageName=com.android.tv.settings
+      enabled=true exported=true directBootAware=true
+      taskAffinity=com.android.tv.settings targetActivity=null persistableMode=PERSIST_ROOT_ONLY
+      launchMode=0 flags=0x220 privateFlags=0x2 theme=0x7f110115
+      screenOrientation=-1 configChanges=0x40002ff7 softInputMode=0x0
+      lockTaskLaunchMode=LOCK_TASK_LAUNCH_MODE_DEFAULT
+      resizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION
+      ApplicationInfo:
+        name=com.android.tv.settings.TvSettingsApplication
+        packageName=com.android.tv.settings
+        labelRes=0x7f1004fc nonLocalizedLabel=null icon=0x7f08020f banner=0x7f0800eb
+        className=com.android.tv.settings.TvSettingsApplication
+        processName=com.android.tv.settings
+        taskAffinity=com.android.tv.settings
+        uid=1000 flags=0x38c8be05 privateFlags=0x8c701068 theme=0x7f1102c9
+        requiresSmallestWidthDp=0 compatibleWidthLimitDp=0 largestWidthLimitDp=0
+        sourceDir=/system/system_ext/priv-app/TvSettings/TvSettings.apk
+        resourceDirs=[/product/overlay/TvSettingsGmsOverlay.apk]
+        overlayPaths=[/product/overlay/TvSettingsGmsOverlay.apk]
+        seinfo=platform:privapp:targetSdkVersion=28
+        seinfoUser=:complete
+        dataDir=/data/user_de/0/com.android.tv.settings
+        deviceProtectedDataDir=/data/user_de/0/com.android.tv.settings
+        credentialProtectedDataDir=/data/user/0/com.android.tv.settings
+        enabled=true minSdkVersion=31 targetSdkVersion=31 versionCode=1 targetSandboxVersion=1
+        supportsRtl=true
+        fullBackupContent=true
+        crossProfile=false
+        HiddenApiEnforcementPolicy=0
+        usesNonSdkApi=true
+        allowsPlaybackCapture=true
+        nativeHeapZeroInitialized=0

@@ -8,9 +8,12 @@ Uso:
   python -I tools/capturar-fixtures.py sanear <carpeta-respaldo> <nombre>
 
 Qué se tacha (RNF-04): números de serie, MAC, IPs privadas (se reemplazan por 192.168.0.x), SSID, nombres de
-Bluetooth, android_id, DNS/gateway y cuentas. Revisá igual el resultado antes de commitear.
+Bluetooth, android_id, ID del chip, DNS/gateway y cuentas. Las apps de terceros que no están en el catálogo se quitan de
+todos los archivos: dicen qué usa el cliente (cámaras, servicios), no sirven para probar nada. Revisá igual el resultado
+antes de commitear.
 """
 
+import json
 import os
 import re
 import subprocess
@@ -39,7 +42,7 @@ COMANDOS = {
 CLAVES_PRIVADAS = re.compile(
     # "mac" solo como palabra (wifi.mac, mac_address, macaddr), para no tachar ro.dolby.dmacert ni wlan.driver.*
     r"serial|(?:^|[._\[])mac(?:addr|_address)?(?=[._\]]|$)|macaddr|ssid|bssid|imei|meid|android_id|bluetooth_(address|name)|"
-    r"bt\.name|net\.bt|ethaddr|wifiaddr|hostname|\.dns|dhcp|gateway|ipaddress|ipv6addr|account|password|token",
+    r"bt\.name|net\.bt|ethaddr|wifiaddr|hostname|\.dns|dhcp|gateway|ipaddress|ipv6addr|account|password|token|chipid|cpuid|deviceid|device_id",
     re.I,
 )
 MAC = re.compile(r"\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\b", re.I)
@@ -104,7 +107,38 @@ def sanear(nombre, texto):
     return "\n".join(lineas)
 
 
+def catalogados():
+    """Nombres exactos y prefijos (terminados en .*) del catálogo."""
+    with open(os.path.join(RAIZ, "catalogo", "catalogo.json"), encoding="utf-8") as f:
+        nombres = [e["paquete"] for e in json.load(f)["entradas"]]
+    return {n for n in nombres if not n.endswith("*")}, [n[:-1] for n in nombres if n.endswith("*")]
+
+
+def en_catalogo(paquete, exactos, prefijos):
+    return paquete in exactos or any(paquete.startswith(p) for p in prefijos)
+
+
+def quitar_apps_del_cliente(archivos):
+    """Saca de todos los archivos las apps de terceros (pm list packages -3) que no están en el catálogo."""
+    terceros = re.findall(r"^package:(\S+)", archivos.get("packages-3.txt", ""), re.M)
+    exactos, prefijos = catalogados()
+    quitar = {p for p in terceros if not en_catalogo(p, exactos, prefijos)}
+    if not quitar:
+        return archivos
+    patron = re.compile(r"(?<![\w.])(" + "|".join(re.escape(p) for p in sorted(quitar, key=len, reverse=True)) + r")(?![\w.])")
+    limpio = {}
+    for nombre, texto in archivos.items():
+        if nombre.startswith("packages-"):
+            texto = "\n".join(l for l in texto.split("\n") if not patron.search(l))
+        elif nombre == "accesibilidad.txt":
+            texto = ":".join(s for s in texto.strip().split(":") if s and not patron.search(s)) + "\n"
+        limpio[nombre] = texto
+    print(f"{len(quitar)} apps de terceros fuera del catálogo quitadas")
+    return limpio
+
+
 def guardar(nombre_fixture, archivos):
+    archivos = quitar_apps_del_cliente(archivos)
     destino = os.path.join(RAIZ, "fixtures", nombre_fixture)
     os.makedirs(destino, exist_ok=True)
     for nombre, texto in archivos.items():
