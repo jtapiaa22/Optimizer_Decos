@@ -43,6 +43,9 @@ import com.tadevstudio.optimizerdecos.inicio.advertenciasFicha
 import com.tadevstudio.optimizerdecos.inicio.etiqueta
 import com.tadevstudio.optimizerdecos.inicio.lineasFicha
 import com.tadevstudio.optimizerdecos.inicio.sePuedeTocar
+import com.tadevstudio.optimizerdecos.respaldo.BotonCompartir
+import com.tadevstudio.optimizerdecos.respaldo.PantallaRespaldo
+import com.tadevstudio.optimizerdecos.respaldo.textoRespaldo
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,7 +54,16 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(colorScheme = darkColorScheme()) {
                 Surface(Modifier.fillMaxSize()) {
                     var acercaDe by rememberSaveable { mutableStateOf(false) }
-                    if (acercaDe) PantallaAcercaDe(alVolver = { acercaDe = false }) else PantallaInicio(alAcercaDe = { acercaDe = true })
+                    var verRespaldo by rememberSaveable { mutableStateOf(false) }
+                    val vm: InicioViewModel = viewModel()
+                    val conexion by vm.inicio.estadoConexion.collectAsStateWithLifecycle()
+                    val respaldo = conexion.respaldo
+                    when {
+                        acercaDe -> PantallaAcercaDe(alVolver = { acercaDe = false })
+                        verRespaldo && respaldo != null ->
+                            PantallaRespaldo(respaldo, conexion.respaldoReutilizado, vm.respaldos, alVolver = { verRespaldo = false })
+                        else -> PantallaInicio(alAcercaDe = { acercaDe = true }, alVerRespaldo = { verRespaldo = true }, vm = vm)
+                    }
                 }
             }
         }
@@ -62,7 +74,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun PantallaInicio(
     alAcercaDe: () -> Unit,
-    vm: InicioViewModel = viewModel(),
+    alVerRespaldo: () -> Unit,
+    vm: InicioViewModel,
 ) {
     val busqueda by vm.inicio.estadoBusqueda.collectAsStateWithLifecycle()
     val conexion by vm.inicio.estadoConexion.collectAsStateWithLifecycle()
@@ -90,6 +103,19 @@ private fun PantallaInicio(
                         }
                         conexion.avisoFicha != null -> Text(conexion.avisoFicha!!, style = MaterialTheme.typography.bodySmall)
                         else -> Text("Leyendo la ficha del deco…", style = MaterialTheme.typography.bodySmall)
+                    }
+                    // HU-03: el respaldo se asegura apenas hay ficha.
+                    val respaldo = conexion.respaldo
+                    when {
+                        respaldo != null -> {
+                            Text(textoRespaldo(respaldo, conexion.respaldoReutilizado), style = MaterialTheme.typography.bodyMedium)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(onClick = alVerRespaldo) { Text("Ver respaldo") }
+                            }
+                            BotonCompartir(respaldo, vm.respaldos)
+                        }
+                        conexion.avisoRespaldo != null -> Text(conexion.avisoRespaldo!!, color = MaterialTheme.colorScheme.error)
+                        ficha != null -> Text("Respaldando el deco…", style = MaterialTheme.typography.bodySmall)
                     }
                     OutlinedButton(onClick = vm.inicio::desconectar) { Text("Desconectar") }
                 }

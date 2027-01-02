@@ -245,7 +245,9 @@ Como técnico, quiero que se respalde el deco antes de tocarlo, para poder volve
 - CA1: Dado un deco sin respaldo, cuando elijo cualquier acción, entonces primero se crea el respaldo y recién después se habilita confirmar.
 - CA2: El respaldo contiene `pm list packages -f`, `-d`, `-3`, `getprop` y `settings list system|secure|global`, guardados en el celular con fecha y fingerprint.
 - CA3: Dado un respaldo existente del mismo deco (mismo fingerprint y serie local), cuando vuelvo a conectar, entonces se reutiliza y puedo verlo o compartirlo.
-- Detalles: RNF-02, RNF-05 (el respaldo no incluye la API key).
+- Detalles: RNF-02, RNF-05 (el respaldo no incluye la API key). El respaldo se asegura al conectar, apenas hay ficha (D-22):
+  cuando lleguen las acciones (HU-05), confirmar solo se habilita si el deco tiene respaldo. "Serie local" = SHA-256 de
+  `ro.serialno`, que no sale del celular.
 
 **HU-04 · Escanear y clasificar apps** (Ref. RU-04) · E3 · Técnico
 Como técnico, quiero escanear las apps del deco y verlas clasificadas, para saber qué sobra y qué es peligroso.
@@ -357,7 +359,7 @@ sprint 3). HU-10/HU-11 dependen de HU-09. Las cosas de "desarrollador" (esquelet
 |---|---|---|---|---|
 | RU-01 | RF-01, RF-02, RF-19 | HU-01, HU-20 | `:adb` AdbConnector, `:core` descubrimiento, `:core` diagnostico, `:app` Conexión | SaludoAdbTest, SubredTest, SocketDescubridorTest, InicioTest, RecientesTest, IdentidadTest |
 | RU-02 | RF-03 | HU-02 | `:core` diagnostico, `:app` Ficha | FichaTest, FichaTextosTest, InicioTest |
-| RU-03 | RF-04, RF-08 | HU-03, HU-06 | `:core` respaldo, acciones/journal | RespaldoTest, JournalTest |
+| RU-03 | RF-04, RF-08 | HU-03, HU-06 | `:core` respaldo, acciones/journal; `:app` RespaldoArchivos, Inicio | RespaldosTest, RespaldoArchivosTest, InicioTest, JournalTest |
 | RU-04 | RF-05, RF-06, RF-10, RF-16 | HU-04, HU-05, HU-08, HU-14 | `:core` catalogo, acciones, riesgo | CatalogoTest, EjecutorTest, RiesgoTest |
 | RU-05 | RF-09, RF-10, RF-13 | HU-07, HU-08, HU-11 | `:core` red, riesgo; `:app` asistente | ProcNetTcpTest, RedTest |
 | RU-06 | RF-11, RF-12, RF-13 | HU-09, HU-10, HU-11 | `:core` asistente (prompt), `:app` ClaudeAsistente | PromptTest, RecomendacionTest |

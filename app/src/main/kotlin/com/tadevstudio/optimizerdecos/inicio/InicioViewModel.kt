@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.tadevstudio.optimizerdecos.adb.DadbConnector
 import com.tadevstudio.optimizerdecos.adb.SocketDescubridor
+import com.tadevstudio.optimizerdecos.respaldo.RespaldoArchivos
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -13,12 +14,14 @@ class InicioViewModel(
     app: Application,
 ) : AndroidViewModel(app) {
     val wifi = RedWifi(app).also { it.empezar() }
+    val respaldos = RespaldoArchivos(File(app.filesDir, "respaldos"))
     val inicio =
         Inicio(
             SocketDescubridor(),
             DadbConnector(File(app.filesDir, "adb")),
             viewModelScope,
             Recientes(PreferenciasRecientes(app)),
+            respaldos,
         )
 
     init {

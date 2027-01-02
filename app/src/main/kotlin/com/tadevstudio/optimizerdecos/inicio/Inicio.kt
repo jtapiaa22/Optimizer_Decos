@@ -10,9 +10,13 @@ import com.tadevstudio.optimizerdecos.core.descubrimiento.RespuestaAdb
 import com.tadevstudio.optimizerdecos.core.descubrimiento.Subred
 import com.tadevstudio.optimizerdecos.core.diagnostico.Diagnostico
 import com.tadevstudio.optimizerdecos.core.diagnostico.FichaDeco
+import com.tadevstudio.optimizerdecos.core.respaldo.Respaldo
+import com.tadevstudio.optimizerdecos.core.respaldo.RespaldoStore
+import com.tadevstudio.optimizerdecos.core.respaldo.Respaldos
 import com.tadevstudio.optimizerdecos.core.shell.ShellException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +25,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.CoroutineContext
 
 data class EstadoBusqueda(
     val buscando: Boolean = false,
@@ -44,6 +50,10 @@ data class EstadoConexion(
     /** HU-02: se lee después de conectar; null mientras tanto o si no se pudo leer ([avisoFicha]). */
     val ficha: FichaDeco? = null,
     val avisoFicha: String? = null,
+    /** HU-03: se asegura después de la ficha; null mientras tanto o si no se pudo ([avisoRespaldo]). */
+    val respaldo: Respaldo? = null,
+    val respaldoReutilizado: Boolean = false,
+    val avisoRespaldo: String? = null,
 )
 
 /** ADB con TLS (depuración inalámbrica de Android 11+) necesita emparejar, y eso es Could: se muestra pero no se toca. */
@@ -69,9 +79,12 @@ class Inicio(
     private val connector: AdbConnector,
     private val scope: CoroutineScope,
     val recientes: Recientes,
+    private val respaldos: RespaldoStore,
     /** HU-01 CA3: cuánto se espera a que el técnico acepte la autorización en la tele. */
     private val esperaAutorizacionMs: Long = 30_000,
     private val pausaEntreIntentosMs: Long = 1_000,
+    /** Dónde se escriben los archivos del respaldo (no en el hilo de la UI). */
+    private val io: CoroutineContext = Dispatchers.IO,
 ) {
     private val busqueda = MutableStateFlow(EstadoBusqueda())
     val estadoBusqueda: StateFlow<EstadoBusqueda> = busqueda.asStateFlow()
@@ -148,6 +161,7 @@ class Inicio(
                     onFailure = { EstadoConexion(texto = mensajeDeError(it, host, puerto)) },
                 )
             leerFicha()
+            asegurarRespaldo()
         }
     }
 
@@ -188,6 +202,31 @@ class Inicio(
         conexion.update { if (leida != null) it.copy(ficha = leida) else it.copy(avisoFicha = SIN_FICHA) }
     }
 
+    /**
+     * HU-03 CA1 y CA3 (D-22): apenas hay ficha se asegura el respaldo, antes de cualquier acción. Si falla, no hay respaldo, y
+     * sin respaldo no se va a poder confirmar ninguna acción (RF-04).
+     */
+    private suspend fun asegurarRespaldo() {
+        val s = sesion ?: return
+        val ficha = conexion.value.ficha ?: return
+        val asegurado =
+            try {
+                withContext(io) { Respaldos.asegurar(s, ficha, respaldos) }
+            } catch (e: ShellException) {
+                null
+            } catch (e: java.io.IOException) {
+                null
+            }
+        if (sesion !== s) return
+        conexion.update {
+            if (asegurado != null) {
+                it.copy(respaldo = asegurado.respaldo, respaldoReutilizado = asegurado.reutilizado)
+            } else {
+                it.copy(avisoRespaldo = SIN_RESPALDO)
+            }
+        }
+    }
+
     fun desconectar() {
         cerrarSesion()
         conexion.value = EstadoConexion(texto = "Desconectado.")
@@ -203,6 +242,8 @@ class Inicio(
 
     companion object {
         const val SIN_FICHA = "No se pudo leer la ficha del deco (el deco no respondió a getprop o se cortó la conexión)."
+        const val SIN_RESPALDO =
+            "No se pudo respaldar el deco: sin respaldo no se va a poder aplicar ninguna acción. Desconectá y volvé a conectar."
         const val SIN_WIFI = "Conectate a un Wi‑Fi para buscar decos: sin Wi‑Fi no hay red local donde buscar."
         const val NINGUNO = "No se encontraron decos. Revisá que tengan la depuración ADB activada o ingresá IP y puerto a mano."
         const val AUTORIZAR =

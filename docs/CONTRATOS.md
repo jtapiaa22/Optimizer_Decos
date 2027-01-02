@@ -57,9 +57,16 @@ fun versionPorSdk(sdk: Int): String                  // 25 -> "7.1"
 
 ## §4 Respaldo (`:core`, `core/respaldo`)
 ```kotlin
-data class Respaldo(val id: String, val fecha: java.time.Instant, val fingerprint: String, val archivos: Map<String, String>)
-interface RespaldoStore { fun guardar(r: Respaldo); fun ultimo(fingerprint: String): Respaldo? }
-object Respaldos { suspend fun crear(shell: DeviceShell, ficha: FichaDeco): Respaldo }
+data class Respaldo(val id: String, val fecha: java.time.Instant, val fingerprint: String,
+                    val serie: String,                  // SHA-256 de ro.serialno (HU-03 CA3); nunca sale del celular
+                    val archivos: Map<String, String>)
+interface RespaldoStore { fun guardar(r: Respaldo); fun ultimo(fingerprint: String, serie: String): Respaldo? }
+data class RespaldoAsegurado(val respaldo: Respaldo, val reutilizado: Boolean)
+object Respaldos {
+    suspend fun crear(shell: DeviceShell, ficha: FichaDeco): Respaldo                  // si falla un comando, lanza (no hay respaldo a medias)
+    suspend fun asegurar(shell: DeviceShell, ficha: FichaDeco, store: RespaldoStore): RespaldoAsegurado  // reutiliza o crea (D-22)
+    fun serieLocal(serialno: String): String
+}
 ```
 - Claves de `archivos`: `packages-f.txt`, `packages-disabled.txt`, `packages-3.txt`, `getprop.txt`, `settings-system.txt`, `settings-secure.txt`, `settings-global.txt` (mismos nombres que `tv-backup-*`).
 

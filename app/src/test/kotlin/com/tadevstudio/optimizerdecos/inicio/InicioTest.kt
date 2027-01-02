@@ -30,7 +30,17 @@ class InicioTest {
         almacen: AlmacenEnMemoria = AlmacenEnMemoria(),
         esperaAutorizacionMs: Long = 30_000,
         descubridor: Descubridor = DescubridorFijo(decos),
-    ) = Inicio(descubridor, connector, this, Recientes(almacen), esperaAutorizacionMs, pausaEntreIntentosMs = 10)
+        respaldos: RespaldosEnMemoria = RespaldosEnMemoria(),
+    ) = Inicio(
+        descubridor,
+        connector,
+        this,
+        Recientes(almacen),
+        respaldos,
+        esperaAutorizacionMs,
+        pausaEntreIntentosMs = 10,
+        io = coroutineContext,
+    )
 
     @Test
     fun `HU-20 CA1 CA2 CA3 como se ve cada deco encontrado`() {
@@ -192,6 +202,70 @@ class InicioTest {
             conexion.join()
             assertEquals(null, i.estadoConexion.value.ficha)
             assertEquals("Desconectado.", i.estadoConexion.value.texto)
+        }
+
+    @Test
+    fun `HU-03 CA1 al conectar a un deco sin respaldo se respalda antes de cualquier accion`() =
+        runBlocking {
+            val respaldos = RespaldosEnMemoria()
+            val i = inicio(ConnectorGuionado(), respaldos = respaldos)
+            i.tocar(tb009ka)!!.join()
+            val e = i.estadoConexion.value
+            assertEquals(listOf(e.respaldo), respaldos.guardados, "guardado en el celular antes de mostrarlo")
+            assertFalse(e.respaldoReutilizado)
+            assertEquals(7, e.respaldo!!.archivos.size)
+        }
+
+    @Test
+    fun `HU-03 CA3 al volver a conectar al mismo deco se reutiliza el respaldo`() =
+        runBlocking {
+            val respaldos = RespaldosEnMemoria()
+            val connector = ConnectorGuionado()
+            val i = inicio(connector, respaldos = respaldos)
+            i.tocar(tb009ka)!!.join()
+            val primero = i.estadoConexion.value.respaldo
+            i.desconectar()
+            i.tocar(tb009ka)!!.join()
+            assertEquals(primero, i.estadoConexion.value.respaldo)
+            assertTrue(i.estadoConexion.value.respaldoReutilizado)
+            assertEquals(1, respaldos.guardados.size)
+            assertTrue("pm list packages -f" !in connector.sesiones.last().ejecutados, "no vuelve a respaldar")
+        }
+
+    @Test
+    fun `HU-03 CA3 otro deco del mismo modelo no usa el respaldo del primero`() =
+        runBlocking {
+            val respaldos = RespaldosEnMemoria()
+            val connector = ConnectorGuionado()
+            val i = inicio(connector, respaldos = respaldos)
+            i.tocar(tb009ka)!!.join()
+            i.desconectar()
+            connector.serie = "SERIE-OTRA"
+            i.tocar(tb009ka)!!.join()
+            assertFalse(i.estadoConexion.value.respaldoReutilizado)
+            assertEquals(2, respaldos.guardados.size)
+        }
+
+    @Test
+    fun `HU-03 si no se puede respaldar se avisa y no queda respaldo`() =
+        runBlocking {
+            val respaldos = RespaldosEnMemoria()
+            val i = inicio(ConnectorGuionado().apply { sinRespaldo = true }, respaldos = respaldos)
+            i.tocar(tb009ka)!!.join()
+            assertNull(i.estadoConexion.value.respaldo)
+            assertEquals(Inicio.SIN_RESPALDO, i.estadoConexion.value.avisoRespaldo)
+            assertTrue(respaldos.guardados.isEmpty())
+        }
+
+    @Test
+    fun `HU-03 sin ficha no se respalda`() =
+        runBlocking {
+            val respaldos = RespaldosEnMemoria()
+            val i = inicio(ConnectorGuionado().apply { sinGetprop = true }, respaldos = respaldos)
+            i.tocar(tb009ka)!!.join()
+            assertNull(i.estadoConexion.value.respaldo)
+            assertNull(i.estadoConexion.value.avisoRespaldo, "el aviso es el de la ficha")
+            assertTrue(respaldos.guardados.isEmpty())
         }
 
     @Test
