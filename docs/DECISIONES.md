@@ -170,6 +170,22 @@ nulos los campos de `FichaDeco` (cambiaba el contrato; el 0 alcanza porque nunca
 Descartado: respaldar recién al elegir la primera acción (todavía no hay acciones, y así el técnico espera en el peor momento) y
 guardar en almacenamiento compartido (cualquier app leería los ajustes del deco).
 
+**D-23 · Cómo se escanea, se clasifica y qué se puede marcar** (2027-01-01, HU-04)
+- **Inventario:** 7 comandos de lectura, uno por llamada: `pm list packages` con `-f` (la base: sin ella no hay escaneo), `-U`,
+  `-i`, `-d` y `-s`, `dumpsys package packages` (versión, fechas, permisos concedidos; si falla, quedan en null) y
+  `settings get secure enabled_accessibility_services` (solo se guarda si cada app tiene la accesibilidad activa). Un solo
+  `dumpsys` en vez de uno por paquete: 300 llamadas no entran en los 30 s de CA4.
+- **Sistema o usuario:** lo dice `pm list packages -s`, no la ruta: una app de sistema actualizada vive en `/data/app` y sigue
+  siendo de sistema (`actualizadoEnData`). Sin `-s`, se decide por la ruta.
+- **Clasificar:** el exacto gana sobre el prefijo, y entre prefijos el más largo; el prefijo `com.sdt.*` no toma `com.sdtx`.
+- **Marcar:** Crítico nunca, ni en modo avanzado. Desconocido de sistema solo en modo avanzado (CA5); Desconocido del usuario
+  siempre (CA6). Un nombre fuera de `^[a-zA-Z0-9_.]+$` nunca, aunque esté en el catálogo.
+- **Modo avanzado (RF-20):** apagado por defecto, se activa con confirmación, y se apaga al desconectar o cambiar de deco:
+  no se guarda, para que nunca quede prendido sin querer en el deco siguiente. Al apagarlo se desmarca lo que ya no se puede.
+- **El catálogo del APK** se copia de `catalogo/catalogo.json` en cada build (tarea `copiarCatalogo`): no hay una segunda copia
+  a mano que se desactualice.
+Descartado: `dumpsys package <pkg>` por paquete (lento) y guardar el modo avanzado entre sesiones.
+
 ## Retrospectivas
 (Se agregan al cerrar cada sprint: ¿qué salió bien?, ¿qué falló?, ¿qué regla nueva va a AGENTS.md?)
 

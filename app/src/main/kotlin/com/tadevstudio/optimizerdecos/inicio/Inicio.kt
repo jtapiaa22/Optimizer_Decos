@@ -227,6 +227,9 @@ class Inicio(
         }
     }
 
+    /** HU-04: la sesión del deco conectado, para escanear. null si no hay deco conectado. */
+    fun sesionAbierta(): com.tadevstudio.optimizerdecos.core.shell.DeviceShell? = sesion
+
     fun desconectar() {
         cerrarSesion()
         conexion.value = EstadoConexion(texto = "Desconectado.")

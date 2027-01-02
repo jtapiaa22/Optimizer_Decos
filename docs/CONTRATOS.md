@@ -86,7 +86,12 @@ data class Catalogo(val version: Int, val entradas: List<EntradaCatalogo>) {
     companion object { fun desdeJson(json: String): Catalogo }  // lanza CatalogoInvalido
 }
 data class AppClasificada(val paquete: PaqueteInstalado, val categoria: Categoria, val accion: AccionSugerida, val motivo: String?)
-object Inventario { suspend fun leer(shell: DeviceShell): List<PaqueteInstalado> }
+object Inventario { suspend fun leer(shell: DeviceShell): List<PaqueteInstalado> }  // sin `pm list packages -f` lanza ShellException (D-23)
+class CatalogoInvalido(mensaje: String, causa: Throwable? = null) : Exception(mensaje, causa)
+// HU-04 / RF-20 (#53): qué se puede marcar y en qué orden se muestra
+fun motivoNoSeleccionable(app: AppClasificada, modoAvanzado: Boolean): String?  // null = se puede marcar
+fun seleccionable(app: AppClasificada, modoAvanzado: Boolean): Boolean
+fun ordenParaMostrar(apps: List<AppClasificada>): List<AppClasificada>           // MALICIOSO, PREGUNTAR, BLOAT, DESCONOCIDO, CRITICO
 ```
 JSON (`catalogo/catalogo.json`):
 ```json
