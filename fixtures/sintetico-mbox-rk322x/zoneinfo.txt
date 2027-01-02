@@ -1,0 +1,16 @@
+Node 0, zone   Normal
+  pages free     31620
+        min      1413
+        low      2179
+        high     2945
+        spanned  188416
+        present  188416
+        managed  182718
+Node 0, zone  HighMem
+  pages free     2163
+        min      128
+        low      462
+        high     796
+        spanned  73728
+        present  73728
+        managed  73728

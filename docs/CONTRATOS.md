@@ -48,7 +48,7 @@ data class FichaDeco(
 data class IdentidadDeco(val modelo: String, val fabricante: String)   // HU-01 CA1: lo mínimo para nombrar al deco
 object Diagnostico {
     suspend fun leerIdentidad(shell: DeviceShell): IdentidadDeco   // getprop ro.product.model / manufacturer; sin modelo, "Deco"
-    suspend fun leerFicha(shell: DeviceShell): FichaDeco
+    suspend fun leerFicha(shell: DeviceShell): FichaDeco   // sin getprop lanza ShellException; otro comando que falla deja 0/null/vacío (D-20)
 }
 // funciones puras testeables:
 fun ramRealMbDesdeZoneinfo(zoneinfo: String): Int   // suma de "present" × 4 KB

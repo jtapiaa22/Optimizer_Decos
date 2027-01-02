@@ -39,7 +39,9 @@ import com.tadevstudio.optimizerdecos.acercade.AcercaDe
 import com.tadevstudio.optimizerdecos.acercade.PantallaAcercaDe
 import com.tadevstudio.optimizerdecos.inicio.Inicio
 import com.tadevstudio.optimizerdecos.inicio.InicioViewModel
+import com.tadevstudio.optimizerdecos.inicio.advertenciasFicha
 import com.tadevstudio.optimizerdecos.inicio.etiqueta
+import com.tadevstudio.optimizerdecos.inicio.lineasFicha
 import com.tadevstudio.optimizerdecos.inicio.sePuedeTocar
 
 class MainActivity : ComponentActivity() {
@@ -80,6 +82,15 @@ private fun PantallaInicio(
             ElevatedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(Inicio.textoConectado(deco), style = MaterialTheme.typography.titleMedium)
+                    val ficha = conexion.ficha
+                    when {
+                        ficha != null -> {
+                            for (a in advertenciasFicha(ficha)) Text("⚠ $a", color = MaterialTheme.colorScheme.error)
+                            for (l in lineasFicha(ficha)) Text(l, style = MaterialTheme.typography.bodySmall)
+                        }
+                        conexion.avisoFicha != null -> Text(conexion.avisoFicha!!, style = MaterialTheme.typography.bodySmall)
+                        else -> Text("Leyendo la ficha del deco…", style = MaterialTheme.typography.bodySmall)
+                    }
                     OutlinedButton(onClick = vm.inicio::desconectar) { Text("Desconectar") }
                 }
             }
