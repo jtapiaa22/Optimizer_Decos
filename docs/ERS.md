@@ -154,6 +154,7 @@ lo respalda, detecta software basura o malicioso, aplica la limpieza de forma re
 | Must | HU-03 Respaldo automático | E2 Diagnóstico | 2 |
 | Must | HU-04 Escanear y clasificar apps | E3 Limpieza | 3 |
 | Must | T-05 Firma del APK release con la clave de TADevStudio (keystore fuera del repo) | — | 2 |
+| Must | T-08 Catálogo v2 y fixture del FlowBox-F1 (paquetes de sistema de Flow/Skyworth, captura sin datos del cliente) | E3 | 2 |
 | Must | T-06 Contrato §7: acciones QuitarAccesibilidad y DesinstalarActualizacion, respaldo de APK | E4 Seguridad | 4 |
 | Must | HU-05 Aplicar limpieza reversible | E3 Limpieza | 4 |
 | Must | HU-06 Deshacer acciones | E3 Limpieza | 4 |

@@ -1,0 +1,3 @@
+package:com.jgx.downloader
+package:io.gh.reisxd.tizentube.cobalt
+package:com.jgx.launcher

@@ -132,6 +132,14 @@ Huella SHA-256 del certificado: `30d457225a7e773e6c00e395043fed5944e2ad204defa0b
 Descartado: `keystore.properties` en la raíz (contraseña en texto plano junto al código) y firmar el release con la clave de debug
 (lo que había desde T-01).
 
+**D-21 · Los fixtures no llevan las apps del cliente** (2027-01-01, T-08, revisión del #47)
+Por qué: la primera captura del FlowBox-F1 subió al repo público las 16 apps de terceros del deco (un visor de cámaras, IPTV, un
+paquete con un código de revendedor). RNF-04 las trata como inventario técnico, pero dicen qué usa la casa del cliente y no sirven
+para ningún test. `tools/capturar-fixtures.py` saca de todos los archivos las apps de `pm list packages -3` que no están en el
+catálogo, y `FixturesPrivacidadTest` falla si queda alguna. Quedan las que instala la optimización (JGX, TizenTube, Downloader) y
+los malware conocidos, que sí se usan. **Lo que ya se subió en la rama del #47 queda en el historial de GitHub**: solo lo borra el
+soporte de GitHub. Descartado: dejarlas tachadas (el nombre del paquete es el dato).
+
 ## Retrospectivas
 (Se agregan al cerrar cada sprint: ¿qué salió bien?, ¿qué falló?, ¿qué regla nueva va a AGENTS.md?)
 
