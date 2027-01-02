@@ -156,6 +156,20 @@ soporte de GitHub. Descartado: dejarlas tachadas (el nombre del paquete es el da
 Descartado: comparar `MemTotal` con tamaños "de fábrica" (1, 2, 4 GB), porque la reserva del kernel varía por caja; y hacer
 nulos los campos de `FichaDeco` (cambiaba el contrato; el 0 alcanza porque nunca es un valor real).
 
+**D-22 · El respaldo se asegura al conectar, y se reconoce el deco por fingerprint y serie** (2027-01-01, HU-03)
+- **Cuándo:** apenas se lee la ficha, si ese deco no tiene respaldo. RF-04 pide respaldo "antes de la primera acción", y las
+  acciones llegan con HU-05: así, cuando el técnico elija una, el respaldo ya existe. HU-05 solo tiene que exigirlo para
+  habilitar confirmar (el test de "sin respaldo no se confirma" va con HU-05).
+- **Qué deco es:** mismo `ro.build.fingerprint` y mismo hash SHA-256 de `ro.serialno` ("serie local" de CA3). Dos decos del mismo
+  modelo y firmware no comparten respaldo. Límite: las cajas que traen todas la misma serie (`0123456789ABCDEF`, o vacía) no se
+  distinguen; haría falta la MAC, que no se usa (RNF-04). Cambio del contrato §4 en #51.
+- **Nada a medias:** si falla un comando, no hay respaldo (se avisa); se escribe en una carpeta `.tmp` y se renombra al final.
+- **Dónde:** `files/respaldos/<id>/` de la app, fuera del respaldo de Google (`allowBackup=false`). Se borra si se desinstala la
+  app: para guardarlo afuera está "Compartir", que arma un `.zip` en `cache/compartir/` (el único lugar que expone el
+  `FileProvider`) y avisa que tiene la serie y los ajustes del deco.
+Descartado: respaldar recién al elegir la primera acción (todavía no hay acciones, y así el técnico espera en el peor momento) y
+guardar en almacenamiento compartido (cualquier app leería los ajustes del deco).
+
 ## Retrospectivas
 (Se agregan al cerrar cada sprint: ¿qué salió bien?, ¿qué falló?, ¿qué regla nueva va a AGENTS.md?)
 
